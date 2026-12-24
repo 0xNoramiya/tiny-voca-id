@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tiny-voca-id: tulis, lalu dengarkan</title>
+<meta name="description" content="Suara Indonesia yang kecil dan terbuka. Berjalan di perangkatmu, tanpa mengirim tulisanmu ke mana pun.">
+<meta name="theme-color" content="#0a4bd1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a4bd1'/%3E%3Cpath d='M8 13v6M13 9v14M18 6v20M23 12v8' stroke='%23ffd023' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<div class="tata">
+  <main class="tulis">
+    <header>
+      <p class="nama">tiny-voca-id</p>
+      <a href="https://github.com/0xNoramiya/tiny-voca-id">Kode dan data</a>
+    </header>
+    <h1>Tulis, lalu dengarkan.</h1>
+    <form id="formulir">
+      <label for="teks">Tulisan</label>
+      <textarea id="teks" rows="4" maxlength="2000" spellcheck="false">Selamat pagi! Bu Sri membeli 3 kg cabai seharga Rp45.000 di pasar dekat stasiun.</textarea>
+      <fieldset>
+        <legend>Suara</legend>
+        <div class="suara" id="suara"></div>
+      </fieldset>
+      <div class="cepat">
+        <label for="kecepatan">Kecepatan</label>
+        <input id="kecepatan" type="range" min="0.7" max="1.4" step="0.05" value="1">
+        <output id="nilai" for="kecepatan">1×</output>
+      </div>
+      <div class="aksi">
+        <button type="submit" class="utama" id="ucapkan">Ucapkan</button>
+        <button type="button" id="simpan" disabled>Simpan WAV</button>
+      </div>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+
+  <section class="baca" aria-labelledby="judul-baca">
+    <h2 id="judul-baca">Dibaca seperti ini</h2>
+    <p class="petunjuk" id="petunjuk">Ada yang salah baca? Pilih katanya. Kata bergaris titik tidak ada di kamus kami, jadi bacaannya ditebak.</p>
+    <p id="kata" role="group" aria-labelledby="judul-baca" aria-describedby="petunjuk"></p>
+    <form id="perbaiki" hidden>
+      <h3 id="kata-pilihan" tabindex="-1"></h3>
+      <label for="seharusnya">Seharusnya dibaca</label>
+      <div class="baris">
+        <input id="seharusnya" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="cara">
+        <button type="button" data-sisip="é" aria-label="Sisipkan é, seperti pada enak">é</button>
+        <button type="button" data-sisip="ê" aria-label="Sisipkan ê, seperti pada besar">ê</button>
+      </div>
+      <p id="cara">é dibaca seperti pada <b>é</b>nak, ê seperti pada b<b>ê</b>sar.</p>
+      <p id="salah" role="alert"></p>
+      <div class="aksi">
+        <button type="submit" class="utama">Dengarkan</button>
+        <a class="tombol" id="laporkan" href="#" target="_blank" rel="noopener">Laporkan pengucapan</a>
+        <button type="button" id="tutup">Tutup</button>
+      </div>
+      <p class="kecil">Laporan dibuka di GitHub dan baru terkirim setelah kamu menekan tombol di sana. Isinya hanya kata ini, bukan tulisanmu.</p>
+    </form>
+  </section>
+</div>
+
+<footer>
+  <h2>Yang perlu kamu tahu</h2>
+  <p>Semua suara di sini rekaan. Tidak ada orang asli yang ditiru. Kalau kamu membagikan hasilnya, sebutkan bahwa itu suara buatan komputer.</p>
+  <p>Tulisanmu diolah di perangkat ini dan tidak dikirim ke mana pun. Halaman ini tidak memakai pelacak.</p>
+  <p>Jangan jadikan suara ini satu-satunya cara menyampaikan dosis obat atau petunjuk darurat. Ia bisa salah membaca.</p>
+  <p lang="en">A small, open Indonesian voice that runs on your own device. All voices are synthetic and invented. <a href="https://github.com/0xNoramiya/tiny-voca-id/blob/main/README.en.md">About the project in English</a></p>
+</footer>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

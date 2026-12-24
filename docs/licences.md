@@ -34,6 +34,7 @@ Diperiksa 24 Desember 2026. Tabel ini memuat semua yang kami pakai atau rencanak
 | [DNSMOS](https://github.com/microsoft/DNS-Challenge) | CC BY 4.0 | Angka relatif | Sebut sumber. Tidak ikut dirilis |
 | [panphon](https://github.com/dmort27/panphon) | MIT | Ciri fonem saat membuat profil | Tidak ikut dirilis |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT | Menjalankan model | Sertakan pemberitahuan di demo |
+| [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) | OFL-1.1 | Huruf di halaman demo | Sertakan lisensi di demo |
 | [num2words](https://github.com/savoirfairelinux/num2words) | LGPL-2.1 | Terpasang di lingkungan resep, tidak dipakai normalisasi kami | Tidak ikut dirilis |
 | [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | GPL-3.0 | Pembanding saat pengembangan. Mesin latih memanggil `espeak-ng --version` untuk catatan | Tidak boleh ada di paket model atau demo |
 
@@ -55,6 +56,6 @@ Checked 2026-12-24. Nothing may be used before it is listed here.
 
 - **Our output:** code, lexicon and weights are Apache-2.0. The dataset is CC BY 4.0, with the text of each row keeping the licence of its source, recorded per row. Audio is labelled synthetic. The lexicon is written by us and not copied from a dictionary.
 - **Text:** About 2,000 sentences were written for this project by Claude, an AI assistant, and are CC BY 4.0. Common Voice Indonesian at `fd631f4` is CC0 1.0. Tatoeba Indonesian is CC BY 2.0 FR and needs per-sentence attribution. Of 6,222 distinct Common Voice sentences, 4,228 (68%) are the same as a Tatoeba sentence once case and punctuation are ignored. We do not know who copied whom, so those rows follow the stricter terms and credit Tatoeba.
-- **Models and code:** tiny-voca, the recipe, the engine, VoxCPM2, Whisper large-v3 and the aligner are Apache-2.0. Vocos, SpeechMOS, panphon and ONNX Runtime are MIT. DNSMOS is CC BY 4.0. num2words is LGPL-2.1 and not used by our normaliser. eSpeak NG is GPL-3.0, used only during development, and must never be in the model package or the demo.
+- **Models and code:** tiny-voca, the recipe, the engine, VoxCPM2, Whisper large-v3 and the aligner are Apache-2.0. Vocos, SpeechMOS, panphon and ONNX Runtime are MIT. Plus Jakarta Sans, the demo typeface, is OFL-1.1. DNSMOS is CC BY 4.0. num2words is LGPL-2.1 and not used by our normaliser. eSpeak NG is GPL-3.0, used only during development, and must never be in the model package or the demo.
 - **Training on VoxCPM2 output:** the model card says Apache-2.0 and free for commercial use. We found no clause against training another model on its output. It forbids impersonation, fraud and disinformation and asks that AI-generated content be labelled. Our voices are invented and labelled.
 - **Not used:** KBBI online (terms do not clearly allow reuse), Wiktionary (share-alike), and any source without a clear licence.
