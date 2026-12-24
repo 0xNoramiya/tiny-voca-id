@@ -324,6 +324,37 @@ def test_kata_hilang_atau_berulang(pod):
     assert f("di antara rumah dan pasar", "diantara rumah dan pasar") == [] == f("bebek itu enak", "bebeg itu enak")
 
 
+def test_vokal_menyisihkan_dan_mengembalikan(pod):
+    """Clips that contradict the lexicon leave the training list, and come back when the lexicon is fixed. Test sentences stay."""
+    p = pod.buat()
+    data, h = p.h / "dataset" / "raw", p.h / "vokal"
+    data.mkdir(parents=True)
+    h.mkdir()
+    a, b = p.voices[:2]
+    isi = {"train": [(a, "t1"), (a, "t2"), (b, "t1")], "validation": [(b, "t3")], "test": [(a, "t4")]}
+    for s, klip in isi.items():
+        (data / f"{s}.jsonl").write_text("".join(json.dumps({"id": f"{v}-{t}", "voice_id": v, "text_id": t, "split": s, "duration_seconds": 3600}) + "\n" for v, t in klip))
+    (data / "preparation.json").write_text("{}")
+    p.c["frontend"]["module"] = str(pod.akar / "frontend_id.py")
+    Path(p.frontend()).write_text("leksikon baru")
+    (h / "bukti.jsonl").write_text("lama\n")
+
+    def isi_sekarang():
+        return {s: [json.loads(x)["id"] for x in (data / f"{s}.jsonl").read_text().splitlines()] for s in ("train", "validation", "test", "dibuang")}
+    (h / "klip.tsv").write_text(f"{a}-t2\tsetelah\n{b}-t3\tmemang\n")
+    p.stage("vokal")
+    assert isi_sekarang() == {"train": [f"{a}-t1", f"{b}-t1"], "validation": [], "test": [f"{a}-t4"], "dibuang": [f"{a}-t2", f"{b}-t3"]}
+    assert json.loads((data / "preparation.json").read_text())["vowel_check"]["hours_left"] == {v: 1.0 if v in (a, b) else 0 for v in p.voices}
+    ukur, laporan = pod.panggilan()
+    assert ukur["env"]["CUDA_VISIBLE_DEVICES"] == "0" and ukur["argv"][ukur["argv"].index("--klip") + 1] == "/state/id/dataset/raw/train.jsonl"
+    assert not (h / "bukti.jsonl").exists()                   # it was measured with another lexicon
+    (h / "bukti.jsonl").write_text("baru\n")
+    (h / "klip.tsv").write_text("")
+    p.vokal()
+    assert isi_sekarang() == {"train": [f"{a}-t1", f"{a}-t2", f"{b}-t1"], "validation": [f"{b}-t3"], "test": [f"{a}-t4"], "dibuang": []}
+    assert (h / "bukti.jsonl").exists()
+
+
 def test_overfit_menolak_data_yang_tidak_bisa_dihafal(pod):
     p = pod.buat()
     dengar = p.h / "overfit" / "dengar"

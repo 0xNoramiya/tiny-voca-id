@@ -58,6 +58,7 @@ BAGIAN = {"latih": "train", "validasi": "validation", "uji": "test"}
 spec = importlib.util.spec_from_file_location("resep", RESEP / "recipe.py")
 resep = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(resep)
+resep.STAGES[resep.STAGES.index("align"):resep.STAGES.index("align")] = ["vokal"]
 resep.STAGES[resep.STAGES.index("train"):resep.STAGES.index("train")] = ["overfit"]
 resep.STAGES[resep.STAGES.index("listen"):resep.STAGES.index("listen")] = ["sulit"]
 resep.RUN_STAGES.add("sulit")
@@ -372,6 +373,40 @@ class Penjalan(resep.Recipe):
             resep.log(f"train: belum ada checkpoint, folder lama dipindah ke {baru}")
         (folder / "STOP").unlink(missing_ok=True)
         super().train()
+
+    def vokal(self):
+        """Compares the e of every clip with the lexicon. vokal/kata.tsv lists the words the teacher keeps reading the other way: fix those
+        in lexicon/, rerun `profile`, then this stage. Clips that still contradict their labels move to dataset/raw/dibuang.jsonl. The test
+        sentences stay as they are."""
+        data, h, alat = self.h / "dataset" / "raw", self.h / "vokal", str(SINI.parent / "scripts" / "periksa_e.py")
+        h.mkdir(exist_ok=True)
+        sidik = hashlib.sha256(Path(self.frontend()).read_bytes()).hexdigest()
+        if not (h / "leksikon.sha256").exists() or (h / "leksikon.sha256").read_text() != sidik:
+            (h / "bukti.jsonl").unlink(missing_ok=True)
+            (h / "leksikon.sha256").write_text(sidik)
+        sisih, bagian = data / "dibuang.jsonl", ("train", "validation")
+
+        def tulis(path, baris):
+            sementara = path.with_name(path.name + ".tmp")
+            sementara.write_text("".join(json.dumps(b, ensure_ascii=False) + "\n" for b in baris), encoding="utf-8")
+            sementara.replace(path)
+        semua = {b["id"]: b for p in (sisih, *(data / f"{s}.jsonl" for s in bagian)) if p.exists() for b in self.jsonl(p)}
+        semua = sorted(semua.values(), key=lambda b: (self.voices.index(b["voice_id"]), b["text_id"]))
+        for s in bagian:
+            tulis(data / f"{s}.jsonl", [b for b in semua if b["split"] == s])
+        self.tv([alat, "ukur", "--klip", *(f"{self.v}/dataset/raw/{s}.jsonl" for s in bagian), "--keluar", f"{self.v}/vokal/bukti.jsonl"],
+                self.need_gpu("vokal")[0], "vokal")
+        self.run("engine", ["python", alat, "laporan", f"{self.v}/vokal/bukti.jsonl", "--keluar", f"{self.v}/vokal/kata.tsv",
+                            "--buang", f"{self.v}/vokal/klip.tsv"], name="vokal")
+        buang = {x.split("\t")[0] for x in (h / "klip.tsv").read_text(encoding="utf-8").splitlines()}
+        tulis(sisih, [b for b in semua if b["id"] in buang])
+        for s in bagian:
+            tulis(data / f"{s}.jsonl", [b for b in semua if b["split"] == s and b["id"] not in buang])
+        jam = {v: round(sum(b["duration_seconds"] for b in semua if b["voice_id"] == v and b["id"] not in buang) / 3600, 2) for v in self.voices}
+        persiapan = json.loads((data / "preparation.json").read_text(encoding="utf-8"))
+        persiapan["vowel_check"] = {"dropped": len(buang), "of": len(semua), "hours_left": jam, "frontend_sha256": sidik}
+        (data / "preparation.json").write_text(json.dumps(persiapan, indent=2, ensure_ascii=False), encoding="utf-8")
+        resep.log(f"vokal: {len(buang)} dari {len(semua)} klip disisihkan. Sisa jam: {jam}, jumlah {sum(jam.values()):.2f}")
 
     def overfit(self):
         o = {"clips": 16, "steps": 3000, "max_cer": 0.2, **self.c["train"].get("overfit", {})}

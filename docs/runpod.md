@@ -59,6 +59,14 @@ The recipe's Dockerfiles pin only the main packages. `runpod/env/*.lock` pins ev
 
 `frontend.numbers` is null and `frontend.module` is the single file `frontend/dist/frontend_id.py`. That file also installs our normaliser, because the recipe calls a custom front end only after splitting at punctuation.
 
+## Stages we added
+
+| Stage | Runs before | Does |
+|---|---|---|
+| `vokal` | `align` | Checks whether the teacher says the e that the lexicon says. `vokal/kata.tsv` lists the words to fix, and clips that contradict their labels leave the training list. After a lexicon fix, remove the `profile` and `vokal` markers in `/state/id/.done` and run both again |
+| `overfit` | `train` | Trains on 16 clips first and stops if the model cannot learn them by heart |
+| `sulit` | `listen` | Lets the teacher read the hard sentences too, scores both per category, and lists clips with missing or repeated words |
+
 ## Measured on 2026-12-24
 
 One RTX PRO 4500 (32 GB) at $0.72 per hour in EU-RO-1, 50 sentences read by two voices, 600 training steps.
