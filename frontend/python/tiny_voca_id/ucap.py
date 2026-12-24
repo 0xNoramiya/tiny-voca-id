@@ -40,11 +40,21 @@ _LAZIM_AWALAN = (("memper", "mêmpêr"), ("diper", "dipêr"), ("diber", "dibêr"
                  ("pem", "pêm"), ("pen", "pên"), ("per", "pêr"), ("pe", "pê"), ("ber", "bêr"), ("ter", "têr"), ("ke", "kê"), ("se", "sê"))
 
 
+def konteks_e(huruf, i):
+    """What surrounds the e at position i, most specific first. The vowels to its right are already decided (é or ê)."""
+    kiri, kanan = "##" + "".join(huruf[:i]), "".join(huruf[i + 1:]) + "###"
+    vokal = [c for c in kanan if c in VOKAL]
+    n, v, sisa = re.match(f"[^{VOKAL}#]*", kanan).end(), vokal[0] if vokal else "#", min(len(vokal), 2)
+    return (f"a{kiri[-2:]}|{kanan[:3]}", f"b{kiri[-1]}|{kanan[:3]}", f"c{kanan[:3]}", f"d{kiri[-2:]}|{kanan[:2]}", f"e{kiri[-1]}|{kanan[:2]}",
+            f"f{kanan[:2]}|{sisa}", f"g{kiri[-1]}|{n}{v}{sisa}", f"h{n}{v}{sisa}", f"i{kiri[-1]}|{kanan[0]}", f"j{sisa}")
+
+
 class Ucap:
     def __init__(self, data):
         self.leksikon, self.akar, self.homograf = data["leksikon"], set(data["akar"]), data["homograf"]
         self.akronim, self.huruf = data["akronim"], data["huruf_baca"]
         self.fungsi = set(data["aturan"]["fungsi"])
+        self.tebakan = {x[:-1]: (i, x[-1]) for i, x in enumerate(data["tebakan"])}
         self._cache, self._ingat = {}, {}
 
     # --- spelling to respelling ------------------------------------------------------------------------------------
@@ -123,30 +133,12 @@ class Ucap:
             if kata.endswith(a) and len(re.findall("[" + VOKAL + "e]", kata[:-3])) >= 2:
                 kata, akhir = kata[:-3], "+" + a
                 break
-        polos = kata
         if "e" not in kata:                           # the only e was in a prefix, where it is always a schwa
             return depan + self._ejaan(kata, bool(depan)) + akhir, "imbuhan"
-        posisi = [i for i, c in enumerate(kata) if c in VOKAL + "e"]
         out = list(kata)
-        for n in range(len(posisi) - 1, -1, -1):
-            i = posisi[n]
-            if kata[i] != "e":
-                continue
-            berikut = out[posisi[n + 1]] if n + 1 < len(posisi) else None
-            if berikut is None and polos.endswith("isme"):
-                out[i] = "ê"
-            elif berikut is None:                     # last vowel
-                sebelum = kata[posisi[n - 1]] if n else None
-                if kata.endswith("er") and len(posisi) > 1 and sebelum != "e":
-                    out[i] = "ê"
-                else:
-                    out[i] = "é"
-            elif posisi[n + 1] == i + 1:              # e before another vowel: real, ide
-                out[i] = "é"
-            elif berikut in "éo" and n + 2 == len(posisi):
-                out[i] = "é"                          # bebek, besok: the two vowels agree
-            else:
-                out[i] = "ê"
+        for i in range(len(out) - 1, -1, -1):
+            if out[i] == "e":
+                out[i] = min(self.tebakan[k] for k in konteks_e(out, i) if k in self.tebakan)[1]
         return depan + self._ejaan("".join(out), bool(depan)) + akhir, "tebakan"
 
     def cara_baca(self, kata, kiri=(), kanan=(), besar=False, akronim=False):

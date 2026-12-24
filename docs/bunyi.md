@@ -49,10 +49,9 @@ Setelah mengubah, jalankan `python scripts/bangun.py`.
 
 ## Tebakan untuk e
 
-- Awalan me-, pe-, ber-, ter-, ke-, se- selalu ê.
-- e di suku terakhir menjadi é, kecuali akhiran -er dan -isme yang menjadi ê.
-- e di suku sebelum akhir menjadi é kalau vokal berikutnya é atau o (*bebek*, *besok*), selain itu ê.
-- e tepat di depan vokal lain menjadi é (*real*).
+Awalan me-, pe-, ber-, ter-, ke-, se- selalu ê. Untuk e lain, `scripts/bangun.py` belajar dari leksikon: huruf di kiri dan kanan e dibandingkan dengan kata yang sudah ada, dan pola yang paling konsisten menang. Setiap kata yang ditambahkan ke leksikon ikut memperbaiki tebakan untuk kata lain.
+
+Untuk mengukurnya, sepersepuluh kata leksikon disembunyikan bergantian lalu ditebak. Semua e benar pada 76% dari 3.023 kata. Jadi kira-kira satu dari empat kata baru yang memuat e masih salah baca, dan kata seperti itu sebaiknya ditambahkan ke leksikon.
 
 Program menandai setiap tebakan, jadi kata yang perlu masuk leksikon mudah dicari dengan `python scripts/periksa_korpus.py kalimat.txt`.
 

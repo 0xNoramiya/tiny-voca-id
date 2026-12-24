@@ -37,6 +37,16 @@ const punya = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const jumlahVokal = (s) => (s.match(/[aiueoéê]/g) || []).length;
 const banding = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
+// What surrounds the e at position i, most specific first. The vowels to its right are already decided (é or ê).
+function konteksE(huruf, i) {
+  const kiri = "##" + huruf.slice(0, i).join(""), kanan = huruf.slice(i + 1).join("") + "###";
+  const vokal = kanan.match(/[aiueoéê]/g) || [];
+  const n = kanan.match(/^[^aiueoéê#]*/)[0].length, v = vokal[0] || "#", sisa = Math.min(vokal.length, 2);
+  const [k1, k2, a2, a3] = [kiri.slice(-1), kiri.slice(-2), kanan.slice(0, 2), kanan.slice(0, 3)];
+  return [`a${k2}|${a3}`, `b${k1}|${a3}`, `c${a3}`, `d${k2}|${a2}`, `e${k1}|${a2}`, `f${a2}|${sisa}`, `g${k1}|${n}${v}${sisa}`, `h${n}${v}${sisa}`,
+    `i${k1}|${kanan[0]}`, `j${sisa}`];
+}
+
 export class Ucap {
   constructor(data) {
     this.leksikon = data.leksikon;
@@ -45,6 +55,7 @@ export class Ucap {
     this.akronim = data.akronim;
     this.huruf = data.huruf_baca;
     this.fungsi = new Set(data.aturan.fungsi);
+    this.tebakan = new Map(data.tebakan.map((x, i) => [x.slice(0, -1), [i, x.slice(-1)]]));
     this.cache = new Map();
     this.ingat = new Map();
   }
@@ -123,20 +134,11 @@ export class Ucap {
       }
     }
     if (!kata.includes("e")) return [depan + this.ejaan(kata, !!depan) + akhir, "imbuhan"];
-    const posisi = [];
-    for (let i = 0; i < kata.length; i++) if (VOKAL.includes(kata[i])) posisi.push(i);
     const out = [...kata];
-    for (let n = posisi.length - 1; n >= 0; n--) {
-      const i = posisi[n];
-      if (kata[i] !== "e") continue;
-      const berikut = n + 1 < posisi.length ? out[posisi[n + 1]] : null;
-      if (berikut === null && kata.endsWith("isme")) out[i] = "ê";
-      else if (berikut === null) {
-        const sebelum = n ? kata[posisi[n - 1]] : null;
-        out[i] = kata.endsWith("er") && posisi.length > 1 && sebelum !== "e" ? "ê" : "é";
-      } else if (posisi[n + 1] === i + 1) out[i] = "é";
-      else if ("éo".includes(berikut) && n + 2 === posisi.length) out[i] = "é";
-      else out[i] = "ê";
+    for (let i = out.length - 1; i >= 0; i--) {
+      if (out[i] !== "e") continue;
+      const ada = konteksE(out, i).filter((k) => this.tebakan.has(k)).map((k) => this.tebakan.get(k));
+      out[i] = ada.reduce((x, y) => (y[0] < x[0] ? y : x))[1];
     }
     return [depan + this.ejaan(out.join(""), !!depan) + akhir, "tebakan"];
   }

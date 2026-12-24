@@ -8,6 +8,7 @@
 sha256 of that one file, so the lexicon must be inside it: a lexicon edit then changes the hash, as it should.
 """
 import argparse
+import collections
 import json
 import re
 import sys
@@ -15,6 +16,9 @@ from pathlib import Path
 
 AKAR = Path(__file__).resolve().parents[1]
 LEKSIKON, DIST, PY = AKAR / "lexicon", AKAR / "frontend" / "dist", AKAR / "frontend" / "python" / "tiny_voca_id"
+sys.path.insert(0, str(PY))
+from ucap import konteks_e  # noqa: E402
+
 BACAAN = re.compile(r"[a-dfi-zghéêK.' ]+")
 
 
@@ -35,6 +39,34 @@ def periksa_baca(nama, no, kata, baca):
     if not baca or not BACAAN.fullmatch(baca):
         SALAH.append(f"lexicon/{nama}:{no}: cara baca {baca!r} untuk {kata!r} memuat huruf yang tidak dikenal. "
                          "Setiap e harus ditulis é (enak) atau ê (besar).")
+
+
+def latih_tebakan(leksikon, minimal=4):
+    """Learn from the lexicon how an unlisted word reads its e. Returns contexts, the most reliable first, each followed by its vowel.
+
+    Contexts seen fewer than `minimal` times, and those that never decide an e of the lexicon, are left out. The general ones stay.
+    """
+    contoh = [(kata, polos) for kata, baca in sorted(leksikon.items()) if "e" in kata
+              for polos in [re.sub("[.']", "", baca).replace("K", "k")] if re.sub("[éê]", "e", polos) == kata]
+    hitung = collections.defaultdict(collections.Counter)
+
+    def tiap_e(kata, polos):
+        for i in range(len(kata) - 1, -1, -1):
+            if kata[i] == "e":
+                yield konteks_e(kata[:i + 1] + polos[i + 1:], i), polos[i]
+
+    for kata, polos in contoh:
+        for konteks, vokal in tiap_e(kata, polos):
+            for k in konteks:
+                hitung[k][vokal] += 1
+    urut = []
+    for k, n in hitung.items():
+        banyak, vokal = max((n[v], v) for v in n)
+        if n.total() >= minimal or k[0] in "hj":
+            urut.append((-(banyak + 0.5) / (n.total() + 1), -n.total(), k, vokal))
+    nomor = {k: i for i, (_, _, k, _) in enumerate(sorted(urut))}
+    pakai = {min((k for k in konteks if k in nomor), key=nomor.get) for kata, polos in contoh for konteks, _ in tiap_e(kata, polos)}
+    return [k + v for _, _, k, v in sorted(urut) if k in pakai or k[0] in "hj"]
 
 
 def susun():
@@ -71,7 +103,7 @@ def susun():
     huruf_baca = {k: v.replace("e", "é") for k, v in aturan["huruf"].items()}
     huruf_baca = {**{v: huruf_baca[k] for k, v in aturan["huruf"].items()}}
     return {"aturan": aturan, "leksikon": dict(sorted(leksikon.items())), "homograf": homograf, "akronim": akronim, "akar": akar,
-            "huruf_baca": huruf_baca,
+            "huruf_baca": huruf_baca, "tebakan": latih_tebakan(leksikon),
             "satuan": {k: v for _, (k, v) in baris("satuan.tsv", (2, 2))}, "gaul": {k: v for _, (k, v) in baris("gaul.tsv", (2, 2))},
             "singkatan": [sel for _, sel in baris("singkatan.tsv", (3, 3))],
             "dikenal": sorted({*leksikon, *homograf, *akar})}

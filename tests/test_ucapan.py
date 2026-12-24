@@ -10,6 +10,7 @@ from pathlib import Path
 AKAR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(AKAR / "frontend" / "python"))
 from tiny_voca_id import FONEM, Frontend  # noqa: E402
+from tiny_voca_id.ucap import Ucap  # noqa: E402
 
 F = Frontend()
 
@@ -82,3 +83,19 @@ def test_ajari():
         f.ajari(kata, baca)
         assert f.ucap.jelaskan(f"beli {kata} pagi")[1][1:3] == (baca, "leksikon")
     assert F.ucap.jelaskan("apel")[0][1] == "apêl"      # another Frontend keeps its own reading
+
+
+def test_tebakan_untuk_kata_baru():
+    """Hide a tenth of the lexicon at a time, learn from the rest, and guess the hidden words. docs/bunyi.md quotes the result."""
+    sys.path.insert(0, str(AKAR / "scripts"))
+    from bangun import latih_tebakan
+    isi = [(k, b) for k, b in F.data["leksikon"].items() if "e" in k and re.sub("[éê]", "e", b.replace("K", "k").replace(".", "").replace("'", "")) == k]
+    kata = huruf = semua = 0
+    for lipat in range(10):
+        sisa = dict(x for i, x in enumerate(isi) if i % 10 != lipat)
+        u = Ucap({**F.data, "tebakan": latih_tebakan(sisa)})
+        for k, b in isi[lipat::10]:
+            t, b = (re.findall("[éê]", x) for x in (u._tebak(k)[0], b))
+            kata, huruf, semua = kata + (t == b), huruf + sum(x == y for x, y in zip(t, b)), semua + len(b)
+    print(f"seluruh e benar pada {kata / len(isi):.1%} dari {len(isi)} kata, tiap e benar {huruf / semua:.1%}")
+    assert kata / len(isi) > 0.7
