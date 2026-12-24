@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Uji dengar tiny-voca-id</title>
+<link rel="stylesheet" href="../gaya.css">
+<style>
+main { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
+h1 { margin: 1rem 0; }
+main p + p, main p + ul, main ul + p { margin-top: 0.75rem; }
+main ul { margin: 0; padding-left: 1.25rem; }
+main .aksi { margin-top: 1.75rem; }
+progress { width: 100%; height: 0.6rem; margin-top: 0.5rem; accent-color: var(--fokus, var(--terpal)); }
+#kalimat { margin: 1.5rem 0; font-size: 1.5rem; font-weight: 700; line-height: 1.35; }
+#putar { width: 100%; min-height: 56px; font-size: 1.125rem; }
+.nilai { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin: 0.5rem 0 1rem; }
+.nilai label { position: relative; display: grid; place-items: center; min-height: 56px; border: 2px solid var(--garis); border-radius: 6px; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+.nilai input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.nilai label:has(:checked) { background: var(--terpal); border-color: var(--terpal); color: #fff; }
+.nilai label:has(:focus-visible) { outline: 3px solid var(--fokus, var(--terpal)); outline-offset: 3px; }
+.ujung { display: flex; justify-content: space-between; }
+fieldset { margin-top: 1.5rem; }
+legend { font-weight: 700; }
+.cek { display: flex; gap: 0.75rem; align-items: center; min-height: 48px; }
+.cek input { width: 1.5rem; height: 1.5rem; accent-color: var(--fokus, var(--terpal)); }
+#daerah { width: 100%; min-height: 48px; margin: 0.4rem 0 1.25rem; padding: 0.4rem 0.9rem; background: transparent; border: 2px solid var(--garis); border-radius: 6px; }
+#hasil { font-size: 0.9375rem; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <section id="awal">
+    <h1>Bantu kami menilai suara ini</h1>
+    <p>Kamu akan mendengar <span id="jumlah"></span> kalimat pendek dan memberi nilai seberapa wajar suaranya. Sekitar lima menit. Semua suaranya buatan komputer.</p>
+    <ul>
+      <li>Untuk penutur bahasa Indonesia sejak kecil.</li>
+      <li>Pakai earphone kalau ada, di tempat yang tenang.</li>
+      <li>Tidak ada jawaban benar atau salah. Ikuti telingamu.</li>
+    </ul>
+    <p>Halaman ini tidak meminta nama dan tidak mengirim apa pun. Di akhir kamu menyalin satu baris teks, lalu mengirimkannya sendiri kepada orang yang mengundangmu.</p>
+    <div class="aksi"><button type="button" class="utama" id="mulai">Mulai</button></div>
+  </section>
+
+  <form id="soal" hidden>
+    <p><label for="maju" id="posisi" tabindex="-1"></label></p>
+    <progress id="maju" value="0"></progress>
+    <button type="button" class="utama" id="putar" style="margin-top:1.5rem">Putar</button>
+    <p id="kalimat"></p>
+    <fieldset>
+      <legend>Seberapa wajar suaranya?</legend>
+      <div class="nilai" id="nilai"></div>
+      <div class="ujung" aria-hidden="true"><span>1 sangat aneh</span><span>5 seperti orang asli</span></div>
+    </fieldset>
+    <label class="cek" style="margin-top:1rem"><input type="checkbox" id="salah">Ada kata yang hilang, berulang, atau salah baca</label>
+    <p id="pesan" role="alert"></p>
+    <div class="aksi"><button type="submit" class="utama">Lanjut</button><button type="button" id="kembali">Kembali</button></div>
+  </form>
+
+  <section id="akhir" hidden>
+    <h1 tabindex="-1" id="terima">Terima kasih!</h1>
+    <label for="daerah"><b>Daerah asal atau bahasa daerahmu</b> (boleh dikosongkan)</label>
+    <input id="daerah" autocomplete="off" maxlength="40">
+    <p>Salin baris ini, lalu kirim kepada orang yang mengundangmu.</p>
+    <p id="hasil"></p>
+    <div class="aksi"><button type="button" class="utama" id="salin">Salin hasil</button></div>
+    <p id="tersalin" role="status"></p>
+  </section>
+</main>
+<script>
+const paket = __PAKET__, $ = (id) => document.getElementById(id);
+const acak = (isi) => { for (let i = isi.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [isi[i], isi[j]] = [isi[j], isi[i]]; } return isi; };
+// Each listener hears every sentence once. The turn decides which system speaks it, so that all systems get equal shares.
+let simpanan = null;
+try { simpanan = JSON.parse(localStorage.getItem("tvid-dengar")); } catch { /* storage is off */ }
+if (!simpanan || !simpanan.urut.every((k) => paket.some((p) => p.klip.includes(k)))) {
+  const giliran = Math.floor(Math.random() * 6);
+  simpanan = { urut: acak(paket.map((p) => p.klip[(p.grup + giliran) % p.klip.length])), jawab: {}, di: 0 };
+}
+const teks = new Map(paket.flatMap((p) => p.klip.map((k) => [k, p.teks])));
+const suara = new Audio();
+let terdengar = false;
+const simpan = () => { try { localStorage.setItem("tvid-dengar", JSON.stringify(simpanan)); } catch { /* storage is off */ } };
+
+$("jumlah").textContent = paket.length;
+$("nilai").innerHTML = [1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="n" value="${n}" aria-label="${n}${n === 1 ? ", sangat aneh" : n === 5 ? ", seperti orang asli" : ""}">${n}</label>`).join("");
+if (simpanan.di) $("mulai").textContent = "Lanjutkan";
+
+function tampil() {
+  suara.pause();
+  $("awal").hidden = true;
+  const selesai = simpanan.di >= simpanan.urut.length;
+  $("soal").hidden = selesai;
+  $("akhir").hidden = !selesai;
+  if (selesai) { tulis(); return $("terima").focus(); }
+  const k = simpanan.urut[simpanan.di], lama = simpanan.jawab[k] || "";
+  suara.src = `klip/${k}.wav`;
+  terdengar = !!lama;
+  $("posisi").textContent = `Kalimat ${simpanan.di + 1} dari ${simpanan.urut.length}`;
+  $("maju").max = simpanan.urut.length;
+  $("maju").value = simpanan.di;
+  $("kalimat").textContent = teks.get(k);
+  for (const r of document.getElementsByName("n")) r.checked = r.value === lama[0];
+  $("salah").checked = lama.endsWith("x");
+  $("kembali").hidden = !simpanan.di;
+  $("pesan").textContent = "";
+  $("putar").focus();
+}
+function putar() { suara.currentTime = 0; suara.play().then(() => { terdengar = true; }, () => { $("pesan").textContent = "Suara gagal dimuat. Periksa internetmu, lalu tekan Putar lagi."; }); }
+const tulis = () => { $("hasil").textContent = `TVID1;${$("daerah").value.trim().replace(/[\s;,:]+/g, "-")};${simpanan.urut.map((k) => `${k}:${simpanan.jawab[k]}`).join(",")}`; };
+
+$("mulai").addEventListener("click", tampil);
+$("putar").addEventListener("click", putar);
+$("kembali").addEventListener("click", () => { simpanan.di--; tampil(); });
+$("daerah").addEventListener("input", tulis);
+$("soal").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const n = document.querySelector("[name=n]:checked");
+  if (!terdengar) return void ($("pesan").textContent = "Putar dulu kalimatnya.");
+  if (!n) return void ($("pesan").textContent = "Pilih nilai 1 sampai 5.");
+  simpanan.jawab[simpanan.urut[simpanan.di]] = n.value + ($("salah").checked ? "x" : "");
+  simpanan.di++;
+  simpan();
+  tampil();
+});
+$("salin").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("hasil").textContent); $("tersalin").textContent = "Tersalin."; }
+  catch { getSelection().selectAllChildren($("hasil")); $("tersalin").textContent = "Baris sudah dipilih. Salin dengan menu perangkatmu."; }
+});
+</script>
+</body>
+</html>

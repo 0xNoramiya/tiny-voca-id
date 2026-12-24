@@ -6,7 +6,8 @@ self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSI).then((c) 
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((semua) => Promise.all(semua.filter((k) => k !== VERSI).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.includes("/dengar/")) return;
   e.respondWith(caches.open(VERSI).then(async (c) => {
     const ada = await c.match(e.request, { ignoreSearch: true });
     if (ada) return ada;
