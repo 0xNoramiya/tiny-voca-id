@@ -44,6 +44,7 @@ from pathlib import Path
 
 SINI = Path(__file__).resolve().parent
 RESEP = Path(os.environ.get("RESEP_DIR", "/opt/recipe"))
+MESIN = Path(os.environ.get("MESIN_DIR", "/opt/tiny-voca"))
 ENV = Path(os.environ.get("ENV_DIR", "/opt/env"))
 VOLUME = Path(os.environ.get("VOLUME_DIR", "/workspace"))
 STATE = Path(os.environ.get("STATE_LINK", "/state"))
@@ -427,6 +428,19 @@ class Penjalan(resep.Recipe):
                 laporan += [f"  - {i}: {'; '.join(t)}" for i, t in temuan]
         (self.rh / "eval" / "sulit.md").write_text("\n".join(laporan) + "\n", encoding="utf-8")
         print("\n".join(laporan), flush=True)
+
+    def export(self):
+        """Besides the recipe's files: the same model with tiny-voca's built-in waveform generator, in bawaan/, and of both a file with
+        the weights stored in 16 bits. That one is half the size and computes in 32 bits, so it sounds the same."""
+        super().export()
+        folder = [f"{self.rv}/export"]
+        if self.extras["neural_vocoder"]:
+            folder.append(f"{self.rv}/export/bawaan")
+            (self.rh / "export" / "bawaan").mkdir(exist_ok=True)
+            self.tv(["-m", "tiny_voca.export", "--checkpoint", f"{self.rv}/voice/inference.pt", "--output", f"{folder[1]}/model.onnx"], None, "export")
+        self.run("engine", ["python", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import onnx; from quantize_onnx import fp16_weights\n"
+                            "for d in sys.argv[2:]: onnx.save(fp16_weights(onnx.load(d + '/model.onnx')), d + '/model-fp16.onnx')",
+                            f"{MESIN}/scripts", *folder], None, "export")
 
     def stage(self, name):
         sudah = self.marker(name).exists()

@@ -359,3 +359,16 @@ def test_sulit_per_kategori(pod):
     assert "| P1 model | 12.5% | 20.0% | 10.0% |" in (p.rh / "eval" / "sulit.md").read_text()
     guru = [c["argv"] for c in pod.panggilan() if any(x.endswith("teacher_voxcpm.py") for x in c["argv"])]
     assert [g[g.index("--set") + 1] for g in guru] == ["/state/id/texts/sulit.jsonl"] * len(p.voices)
+
+
+def test_export_dua_varian(pod):
+    p = pod.buat()
+    ekspor = p.rh / "export"
+    for path in (ekspor / "x", p.rh / "voice" / "inference.pt", p.rh / "vocoder" / "vocoder.pt", p.h / "profile.json"):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}")
+    p.stage("export")
+    perintah = [c["argv"] for c in pod.panggilan()]
+    vokoder = {a[a.index("--output") + 1]: "--vocoder" in a for a in perintah if "tiny_voca.export" in a}
+    assert vokoder == {"/state/id/runs/main/export/model.onnx": True, "/state/id/runs/main/export/bawaan/model.onnx": False}
+    assert perintah[-1][-2:] == ["/state/id/runs/main/export", "/state/id/runs/main/export/bawaan"]
