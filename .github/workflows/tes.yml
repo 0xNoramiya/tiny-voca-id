@@ -28,4 +28,4 @@ jobs:
             git -C "state/$x" checkout -q FETCH_HEAD
           done
       - name: Tes
-        run: uv run --no-project --python 3.12 --with pytest --with numpy --with soundfile python -m pytest -q tests
+        run: uv run --no-project --python 3.12 --with pytest --with numpy --with soundfile --with pyarrow python -m pytest -q tests
