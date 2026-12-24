@@ -9,6 +9,7 @@
 <style>
 main { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
 h1 { margin: 1rem 0; }
+#posisi { margin: 0; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
 main p + p, main p + ul, main ul + p { margin-top: 0.75rem; }
 main ul { margin: 0; padding-left: 1.25rem; }
 main .aksi { margin-top: 1.75rem; }
@@ -44,8 +45,8 @@ legend { font-weight: 700; }
   </section>
 
   <form id="soal" hidden>
-    <p><label for="maju" id="posisi" tabindex="-1"></label></p>
-    <progress id="maju" value="0"></progress>
+    <h1 id="posisi"></h1>
+    <progress id="maju" value="0" aria-labelledby="posisi"></progress>
     <button type="button" class="utama" id="putar" style="margin-top:1.5rem">Putar</button>
     <p id="kalimat"></p>
     <fieldset>
