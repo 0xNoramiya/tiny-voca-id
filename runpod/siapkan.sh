@@ -92,8 +92,10 @@ m_mutu(){ local e=(env HOME=/opt/quality/home TORCH_HOME=/opt/quality/torch HF_H
 tunggu=()
 for m in penyelaras guru whisper mutu; do [ -e "$V/model/.$m" ] || { model $m m_$m & tunggu+=($!); }; done
 for t in "${tunggu[@]:-}"; do [ -z "$t" ] || wait "$t"; done
-# One read from start to end fills the page cache. Without it every loader pulls the file from the volume in small pieces, minutes instead of seconds.
-cat /opt/voxcpm/VoxCPM2/model.safetensors "$V"/shared/hf/hub/models--*/snapshots/*/model.safetensors > /dev/null || true
+# The two large models are loaded from the Pod's disk. On the volume a loader reads them in small pieces, minutes instead of seconds.
+lokal(){ [ -e "/root/model/$2" ] || { mkdir -p /root/model; rm -rf "/root/model/$2.tmp"; cp -a "$1" "/root/model/$2.tmp"; mv "/root/model/$2.tmp" "/root/model/$2"; }; }
+lokal /opt/voxcpm/VoxCPM2 VoxCPM2 & a=$!; lokal "$V/shared/hf" whisper & b=$!
+wait $a; wait $b
 
 { echo "waktu $(date -u +%FT%TZ)"; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || echo "tanpa GPU"
   espeak-ng --version; ffmpeg -version | head -1; uv --version; echo "vCPU ${RUNPOD_CPU_COUNT:-$(nproc)}"; df -h /dev/shm | tail -1; } > "$V/catatan/mesin.txt" 2>&1

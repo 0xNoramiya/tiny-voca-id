@@ -46,7 +46,7 @@ def pod(tmp_path, monkeypatch):
     korpus.write_bytes((AKAR / "config/uji/korpus.jsonl").read_bytes())
     config["texts"]["corpus"] = str(korpus)
     (tmp_path / "uji.json").write_text(json.dumps(config))
-    for k, v in dict(RESEP_DIR=RESEP, ENV_DIR=env, VOLUME_DIR=volume, STATE_LINK=state, GPUS="0", LOKAL_DIR=tmp_path / "lokal").items():
+    for k, v in dict(RESEP_DIR=RESEP, ENV_DIR=env, VOLUME_DIR=volume, STATE_LINK=state, GPUS="0", LOKAL_DIR=tmp_path / "lokal", MODEL_DIR=tmp_path / "model").items():
         monkeypatch.setenv(k, str(v))
     monkeypatch.setenv("TVID_HOME_UJI", str(tmp_path / "home"))
     monkeypatch.delenv("RUNPOD_POD_ID", raising=False)
@@ -83,6 +83,21 @@ def test_teks_beku_dan_pembagian(pod):
     assert p.jsonl(p.h / "waktu.jsonl") == catatan == [{**catatan[0], "tahap": "texts", "hasil": "selesai"}]
 
 
+def test_kalimat_dibagi_rata_antar_suara(pod):
+    config = json.loads(pod.config_path.read_text())
+    config["voices"] = [{**config["voices"][0], "id": v} for v in ("A", "B", "C", "D")]
+    config["texts"]["voices_per_sentence"] = 2
+    pod.config_path.write_text(json.dumps(config))
+    p = pod.buat()
+    p.stage("texts")
+    ditahan = {i for ids in json.loads((p.h / "texts" / "splits.json").read_text()).values() for i in ids}
+    bagian = {v: {b["id"] for b in p.bagian_suara(v)} for v in p.voices}
+    assert all(ditahan <= b for b in bagian.values())                                       # every voice reads the held-out ones
+    latih = {b["id"] for b in p.jsonl(p.h / "texts" / "texts.jsonl")} - ditahan
+    assert all(sum(i in b for b in bagian.values()) == 2 for i in latih)
+    assert max(map(len, bagian.values())) - min(map(len, bagian.values())) <= 2
+
+
 def test_korpus_yang_berubah_ditolak(pod):
     p = pod.buat()
     with open(p.c["texts"]["corpus"], "a") as f:
@@ -107,6 +122,15 @@ def test_lingkungan_tiap_layanan(pod):
         "/opt/hf", "/opt/voxcpm/hf", "/state/shared/hf", "/opt/quality/hf")
     assert w["env"]["PATH"].split(":")[0].endswith("env/teacher/bin") and w["env"]["TVID_FRONTEND"] == "/inputs/frontend_id.py"
     assert w["argv"][0].endswith("bungkus_whisper.py") and w["argv"][1:] == ["/opt/recipe/scripts/whisper_check.py", "--root", "r"]
+
+
+def test_model_di_disk_pod_dipakai(pod):
+    for nama in ("VoxCPM2", "whisper"):
+        (pod.akar / "model" / nama).mkdir(parents=True)
+    p = pod.buat()
+    p.run("whisper", ["python", "/opt/recipe/scripts/whisper_check.py"], gpu="0")
+    assert p.layanan["teacher"][1]["VOXCPM_PATH"] == str(pod.akar / "model" / "VoxCPM2")
+    assert pod.panggilan()[0]["env"]["HF_HOME"] == str(pod.akar / "model" / "whisper")
 
 
 def test_annotate_melanjutkan(pod):
@@ -136,6 +160,15 @@ def test_dataset_utuh_atau_tidak_ada(pod):
     assert sorted(x.name for x in tujuan.iterdir()) == ["separuh", "summary.json"] and not tujuan.with_name("raw.tmp").exists()
     with pytest.raises(SystemExit, match="sudah lengkap"):
         p.run("quality", perintah)
+
+
+def test_suara_disamakan_sebelum_dataset_jadi(pod):
+    p = pod.buat()
+    p.c["dataset"] = {"match_voice_level": True}
+    p.run("quality", ["python", "/opt/recipe/scripts/make_dataset.py", "--output", "/state/id/dataset/raw"])
+    dibuat, disamakan = pod.panggilan()
+    assert disamakan["argv"][0].endswith("runpod/samakan_keras.py") and disamakan["argv"][1].endswith("dataset/raw.tmp")
+    assert (p.h / "dataset" / "raw").exists()
 
 
 def test_kegagalan_menghentikan_tahap(pod):

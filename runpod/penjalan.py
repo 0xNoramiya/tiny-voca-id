@@ -19,11 +19,13 @@ It also closes the gaps that would stop a second start after an interruption:
 
 Whisper's scripts run through bungkus_whisper.py, so both sides of every comparison use our normaliser.
 The `texts` stage copies our frozen corpus instead of downloading and drawing one.
+`texts.voices_per_sentence` lets each sentence be read by some of the voices only, so more voices need not cost more.
 """
 import ctypes
 import fcntl
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
 import shutil
@@ -41,6 +43,7 @@ ENV = Path(os.environ.get("ENV_DIR", "/opt/env"))
 VOLUME = Path(os.environ.get("VOLUME_DIR", "/workspace"))
 STATE = Path(os.environ.get("STATE_LINK", "/state"))
 LOKAL = Path(os.environ.get("LOKAL_DIR", "/root/lokal"))     # the Pod's own disk: fast, and gone when the Pod stops
+MODEL = Path(os.environ.get("MODEL_DIR", "/root/model"))     # siapkan.sh copies the teacher and Whisper there
 SISA_DISK = 5e9                                              # bytes to leave free there
 SKRIP = "/opt/recipe/scripts/"
 PATH_SISTEM = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
@@ -55,15 +58,16 @@ def variabel_layanan():
     """The ENV lines of the recipe's Dockerfiles and the environment blocks of its compose.yaml."""
     utas = os.environ.get("OMP_NUM_THREADS", "8")
     pin = json.loads((SINI.parent / "config" / "pin.json").read_text())
+    lokal = lambda nama, volume: str(MODEL / nama) if (MODEL / nama).exists() else volume
     guru = {"HOME": "/opt/voxcpm/home", "HF_HOME": "/opt/voxcpm/hf", "HF_HUB_OFFLINE": "1", "NUMBA_CACHE_DIR": "/tmp/numba",
             "VOXCPM_MODEL": pin["guru"]["model"], "VOXCPM_REVISION": pin["guru"]["revision"],
-            "VOXCPM_PATH": "/opt/voxcpm/VoxCPM2"}
+            "VOXCPM_PATH": lokal("VoxCPM2", "/opt/voxcpm/VoxCPM2")}
     return {
         "engine": ("engine", {"HOME": "/tmp/home-engine", "HF_HOME": "/opt/hf", "HF_HUB_OFFLINE": "1", "NUMBA_CACHE_DIR": "/tmp/numba",
                               "OMP_NUM_THREADS": utas, "MKL_NUM_THREADS": utas}),
         "teacher": ("teacher", guru),
         # The container downloads Whisper at first use. Here siapkan.sh fetched the pinned revision, so offline is enough.
-        "whisper": ("teacher", {**guru, "HF_HOME": "/state/shared/hf", "HF_HUB_OFFLINE": "1"}),
+        "whisper": ("teacher", {**guru, "HF_HOME": lokal("whisper", "/state/shared/hf"), "HF_HUB_OFFLINE": "1"}),
         "quality": ("quality", {"HOME": "/opt/quality/home", "TORCH_HOME": "/opt/quality/torch", "HF_HOME": "/opt/quality/hf",
                                 "NUMBA_CACHE_DIR": "/tmp/numba", "OMP_NUM_THREADS": utas}),
     }
@@ -231,8 +235,10 @@ class Penjalan(resep.Recipe):
                 raise SystemExit(f"{tujuan} sudah lengkap. Pindahkan dulu kalau memang mau dibuat ulang")
             sementara = command[i] + ".tmp"
             command[i] = sementara
-            return ["sh", "-c", 'rm -rf "$1" && t="$1" && d="$2" && shift 2 && "$@" && { [ ! -d "$d" ] || rmdir "$d"; } && mv "$t" "$d"',
-                    "atomik", str(self.host(sementara)), str(tujuan), *command]
+            sama = SKRIP + "make_dataset.py" in command and self.c.get("dataset", {}).get("match_voice_level")
+            return ["sh", "-c", 'rm -rf "$1" && t="$1" && d="$2" && k="$3" && shift 3 && "$@" && { [ -z "$k" ] || python "$k" "$t"; } '
+                                '&& { [ ! -d "$d" ] || rmdir "$d"; } && mv "$t" "$d"',
+                    "atomik", str(self.host(sementara)), str(tujuan), str(SINI / "samakan_keras.py") if sama else "", *command]
         return command
 
     def start(self, service, command, gpu=None, name="job", env=None):
@@ -318,6 +324,23 @@ class Penjalan(resep.Recipe):
                    **{s: len(v) for s, v in pisah.items()}}
         (tujuan / "summary.json").write_text(json.dumps(ringkas))
         resep.log(f"texts: {ringkas}")
+
+    def bagian_suara(self, voice_id):
+        """The training sentences one voice reads, plus every held-out one. With `texts.voices_per_sentence` below the number of
+        voices, each combination of voices takes its turn, over sentences sorted by length, so all voices get equal shares."""
+        semua = self.jsonl(self.h / "texts" / "texts.jsonl")
+        n = self.c["texts"].get("voices_per_sentence", len(self.voices))
+        kelompok = list(itertools.combinations(self.voices, n))
+        ditahan = {i for ids in json.loads((self.h / "texts" / "splits.json").read_text()).values() for i in ids}
+        latih = sorted((b for b in semua if b["id"] not in ditahan), key=lambda b: (len(b["text"].split()), b["id"]))
+        milik = {b["id"] for i, b in enumerate(latih) if voice_id in kelompok[i % len(kelompok)]} | ditahan
+        return [b for b in semua if b["id"] in milik]
+
+    def teacher_job(self, sentences, output, voice_id, gpu, name, extra=()):
+        if str(sentences) == f"{self.v}/texts/texts.jsonl":
+            sentences = f"{self.v}/texts/suara-{voice_id}.jsonl"
+            self.host(sentences).write_text("".join(json.dumps(b, ensure_ascii=False) + "\n" for b in self.bagian_suara(voice_id)), encoding="utf-8")
+        return super().teacher_job(sentences, output, voice_id, gpu, name, extra)
 
     def train(self):
         """The engine refuses a folder that is not empty unless it can resume, so a run stopped before its first checkpoint

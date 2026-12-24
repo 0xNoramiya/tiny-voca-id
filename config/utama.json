@@ -1,0 +1,151 @@
+{
+ "_comment": "The full run: four invented voices, 10,000 sentences, each training sentence read by two of the voices.",
+ "proyek": "utama",
+ "language": "id",
+ "name": "Bahasa Indonesia",
+ "frontend": {
+  "voice": "id",
+  "locale": "id-ID",
+  "min_count": 1,
+  "max_merge_distance": 3.0,
+  "abbreviations": [],
+  "expansions": {},
+  "numbers": null,
+  "module": "/inputs/frontend_id.py"
+ },
+ "texts": {
+  "corpus": "/workspace/tiny-voca-id/korpus/korpus.jsonl",
+  "sha256": "a0c823df67dcc2dcfdda2d9f72376682cdaeb59603e5ac9ef1a09960e6896808",
+  "voices_per_sentence": 2
+ },
+ "teacher": {
+  "kind": "voxcpm2",
+  "mode": "ultimate",
+  "cfg": 2.0,
+  "steps": 10,
+  "streams_per_gpu": 1,
+  "gb_per_stream": 7
+ },
+ "whisper": {
+  "model": "openai/whisper-large-v3",
+  "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+  "language": "id",
+  "max_cer": 0.05,
+  "symbols": {}
+ },
+ "voices": [
+  {
+   "id": "PR1",
+   "label": "perempuan dewasa, suara rekaan",
+   "kind": "design",
+   "f0_hz": [
+    160,
+    280
+   ],
+   "descriptions": {
+    "guru": "A friendly Indonesian schoolteacher, a woman in her thirties, patient and expressive, clear voice"
+   },
+   "reference": {
+    "audio": "/inputs/suara/PR1.wav",
+    "text": "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar.",
+    "candidate": "guru-s11-1",
+    "seed": 11
+   }
+  },
+  {
+   "id": "LK1",
+   "label": "laki-laki dewasa, suara rekaan",
+   "kind": "design",
+   "f0_hz": [
+    80,
+    175
+   ],
+   "descriptions": {
+    "narator": "An Indonesian male narrator, deep and clear voice, reading at a relaxed pace"
+   },
+   "reference": {
+    "audio": "/inputs/suara/LK1.wav",
+    "text": "Setiap pagi warga desa berjalan bersama ke sawah sambil bercerita tentang keluarga mereka.",
+    "candidate": "narator-s33-0",
+    "seed": 33
+   }
+  },
+  {
+   "id": "AP1",
+   "label": "anak perempuan, suara rekaan",
+   "kind": "design",
+   "f0_hz": [
+    220,
+    450
+   ],
+   "descriptions": {
+    "cerita": "A lively eight-year-old Indonesian girl telling a story, bright child's voice, clear words"
+   },
+   "reference": {
+    "audio": "/inputs/suara/AP1.wav",
+    "text": "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar.",
+    "candidate": "cerita-s22-1",
+    "seed": 22
+   }
+  },
+  {
+   "id": "AL1",
+   "label": "anak laki-laki, suara rekaan",
+   "kind": "design",
+   "f0_hz": [
+    200,
+    450
+   ],
+   "descriptions": {
+    "ceria": "A cheerful eight-year-old Indonesian boy, high and clear child's voice, speaking naturally"
+   },
+   "reference": {
+    "audio": "/inputs/suara/AL1.wav",
+    "text": "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar.",
+    "candidate": "ceria-s11-1",
+    "seed": 11
+   }
+  }
+ ],
+ "design": {
+  "sentences": [
+   "Setiap pagi warga desa berjalan bersama ke sawah sambil bercerita tentang keluarga mereka.",
+   "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar."
+  ],
+  "seeds": [
+   11,
+   22,
+   33,
+   44
+  ],
+  "shortlist": 4
+ },
+ "gate": {
+  "clips": 50,
+  "max_cer": 0.03,
+  "min_p808": 3.0
+ },
+ "train": {
+  "steps": 104000,
+  "gan_start": 8000
+ },
+ "dataset": {
+  "match_voice_level": true
+ },
+ "extras": {
+  "trim_edges": true,
+  "neural_vocoder": true,
+  "texture": false
+ },
+ "vocoder": {
+  "base_steps": 100000,
+  "fit_steps": 20000,
+  "pair_smooth": 9
+ },
+ "eval": {
+  "clips": 120,
+  "per_voice": 50,
+  "probes": "/state/id/texts/sulit.jsonl",
+  "baseline": null
+ }
+}
