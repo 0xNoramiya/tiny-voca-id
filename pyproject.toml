@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiny-voca-id"
+version = "0.1.0"
+description = "Suara Indonesia yang kecil dan terbuka. Berjalan tanpa internet."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "onnxruntime>=1.18"]
+
+[project.urls]
+Repository = "https://github.com/0xNoramiya/tiny-voca-id"
+
+[tool.setuptools]
+packages = ["tiny_voca_id"]
+package-dir = { "" = "frontend/python" }
+package-data = { tiny_voca_id = ["data.json"] }

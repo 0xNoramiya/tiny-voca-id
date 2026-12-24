@@ -10,6 +10,8 @@ state/
 
 # built by scripts/bangun.py and scripts/susun_korpus.py
 frontend/dist/
+web/dist/
+frontend/python/tiny_voca_id/data.json
 korpus/dibuang.tsv
 korpus/laporan.json
 

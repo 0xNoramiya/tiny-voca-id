@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Compile lexicon/*.tsv and frontend/data/aturan.json into one data file, and check every line on the way.
 
-    python scripts/bangun.py            write frontend/dist/data.json, data.mjs and frontend_id.py
-    python scripts/bangun.py --periksa  only check that frontend/dist is up to date
+    python scripts/bangun.py            write the files below
+    python scripts/bangun.py --periksa  only check that they are up to date
 
-``frontend_id.py`` is the single file the recipe loads (``frontend.module``). The recipe identifies a front end by the
+``data.json`` belongs to the Python package and ``data.mjs`` to the browser. ``frontend_id.py`` is the single file the recipe loads (``frontend.module``). The recipe identifies a front end by the
 sha256 of that one file, so the lexicon must be inside it: a lexicon edit then changes the hash, as it should.
 """
 import argparse
@@ -93,10 +93,9 @@ def main():
     a = p.parse_args()
     data = susun()
     teks = json.dumps(data, ensure_ascii=False, sort_keys=True, indent=0) + "\n"
-    keluaran = {"data.json": teks, "data.mjs": "export default " + teks.rstrip() + ";\n", "frontend_id.py": modul_tunggal(data)}
+    keluaran = {PY / "data.json": teks, DIST / "data.mjs": "export default " + teks.rstrip() + ";\n", DIST / "frontend_id.py": modul_tunggal(data)}
     DIST.mkdir(parents=True, exist_ok=True)
-    for nama, isi in keluaran.items():
-        jalur = DIST / nama
+    for jalur, isi in keluaran.items():
         if a.periksa:
             if not jalur.exists() or jalur.read_text(encoding="utf-8") != isi:
                 sys.exit(f"{jalur.relative_to(AKAR)} belum diperbarui: jalankan python scripts/bangun.py")

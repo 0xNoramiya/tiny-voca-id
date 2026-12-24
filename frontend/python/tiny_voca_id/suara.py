@@ -1,0 +1,67 @@
+"""Speech from text, on the CPU, without a network once the model is there.
+
+    from tiny_voca_id import Suara
+    suara = Suara("folder-model")
+    suara.simpan("Selamat pagi, apa kabar?", "halo.wav", oleh="perempuan")
+"""
+import json
+import wave
+from pathlib import Path
+
+from .tokenisasi import kalimat, token
+
+SUARA = {"perempuan": "PR1", "laki-laki": "LK1", "anak perempuan": "AP1", "anak laki-laki": "AL1"}
+JEDA = 0.2           # seconds between two sentences
+
+
+class Suara:
+    """All voices are invented. None of them copies a real person."""
+
+    def __init__(self, folder, utas=None):
+        import onnxruntime as ort
+        from . import Frontend
+        folder = Path(folder)
+        self.info = json.loads((folder / "model.json").read_text(encoding="utf-8"))
+        pilihan = ort.SessionOptions()
+        pilihan.intra_op_num_threads = utas or 0
+        berkas = next((folder / n for n in ("model.onnx", "model-int8.onnx") if (folder / n).exists()), None)
+        if berkas is None:
+            raise FileNotFoundError(f"tidak ada model.onnx di {folder}")
+        self.sesi = ort.InferenceSession(str(berkas), pilihan, providers=["CPUExecutionProvider"])
+        self.depan = Frontend()
+        self.laju = self.info["sample_rate"]
+
+    def ucap(self, teks, oleh="perempuan", kecepatan=1.0):
+        """Audio as a float32 array, `self.laju` samples per second."""
+        import numpy as np
+        nama = SUARA.get(oleh, oleh)
+        if nama not in self.info["voices"]:
+            raise ValueError(f"suara {oleh!r} tidak ada. Pilihan: {', '.join(k for k, v in SUARA.items() if v in self.info['voices']) or self.info['voices']}")
+        if not 0.5 <= kecepatan <= 2:
+            raise ValueError("kecepatan harus antara 0.5 dan 2")
+        satu = lambda x, jenis: np.array([x], dtype=jenis)
+        bagian = []
+        for baris in teks.splitlines():
+            for isi in kalimat(self.depan.normalkan(baris)):
+                ids, tekanan = token(isi, self.depan.kata, self.info["symbols"])
+                if not ids:
+                    continue
+                if bagian:
+                    bagian.append(np.zeros(int(JEDA * self.laju), dtype=np.float32))
+                audio, _ = self.sesi.run(None, {"tokens": satu(ids, np.int64), "stress": satu(tekanan, np.int64), "voice": satu(self.info["voices"].index(nama), np.int64),
+                                                "speed": satu(kecepatan, np.float32), "pitch_shift": satu(0, np.float32), "pitch_range": satu(1, np.float32)})
+                bagian.append(audio[0])
+        if not bagian:
+            raise ValueError("tidak ada kata yang bisa diucapkan")
+        return np.concatenate(bagian)
+
+    def simpan(self, teks, berkas, oleh="perempuan", kecepatan=1.0):
+        """Write a 16-bit WAV file."""
+        import numpy as np
+        audio = self.ucap(teks, oleh, kecepatan)
+        with wave.open(str(berkas), "wb") as f:
+            f.setnchannels(1)
+            f.setsampwidth(2)
+            f.setframerate(self.laju)
+            f.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
+        return berkas

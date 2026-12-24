@@ -74,3 +74,11 @@ def test_modul_untuk_resep():
     finally:
         for k, v in lama.items():
             sys.modules.pop(k, None) if v is None else sys.modules.__setitem__(k, v)
+
+
+def test_ajari():
+    f = Frontend()
+    for kata, baca in (("apel", "apél"), ("BPJS", "bépéjéés"), ("Zeblekuk", "zéblékuk")):
+        f.ajari(kata, baca)
+        assert f.ucap.jelaskan(f"beli {kata} pagi")[1][1:3] == (baca, "leksikon")
+    assert F.ucap.jelaskan("apel")[0][1] == "apêl"      # another Frontend keeps its own reading
