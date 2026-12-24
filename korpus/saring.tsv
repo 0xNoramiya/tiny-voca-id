@@ -1,0 +1,9 @@
+# Kalimat dari sumber publik yang tidak kami pakai. Kolom: alasan<TAB>pola (kata utuh, huruf besar dan kecil sama saja).
+# Kalimatnya sendiri belum tentu salah. Suara ini dipakai umum, termasuk oleh anak-anak, jadi kami memilih berhati-hati.
+kekerasan	(mem|ter|di|pem)?bunuh(an|nya|ku|mu)?|perkosa|memperkosa|diperkosa|pemerkosa(an)?|penggal|memenggal|mutilasi|(di|me)?siksa|menyiksa|penyiksaan|tembak mati|gantung diri|bunuh diri|membantai|pembantaian
+seksual	seks(ual)?|sex|porno(grafi)?|telanjang|pelacur(an)?|sundal|lonte|ereksi|orgasme|masturbasi|vagina|penis|bercinta|payudara|bugil|perawan
+makian	bangsat|bajingan|brengsek|keparat|goblok|tolol|idiot|dungu|sialan|anjing kau|kampret|jancuk|tai|berengsek|jalang|haram jadah|bego
+kebencian	hitler|nazi|fasis|kafir|yahudi|zionis|teroris(me)?|rasis(me)?|negro|cina|homoseksual|homo|gay|lesbian|banci|bencong|budak
+politik dan tokoh nyata	wtc|corona|trump|obama|clinton|bush|putin|netanyahu|israel|palestina|hamas|jokowi|joko widodo|prabowo|soeharto|suharto|soekarno|sukarno|megawati|habibie|stalin|lenin|mao zedong|osama|saddam|komunis(me)?|pki
+narkoba	narkoba|kokain|heroin|ganja|mariyuana|opium|sabu|mabuk-mabukan
+data pribadi	[\w.]+@[\w.]+|https?|www
