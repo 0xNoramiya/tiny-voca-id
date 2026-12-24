@@ -127,7 +127,12 @@
  },
  "train": {
   "steps": 104000,
-  "gan_start": 8000
+  "gan_start": 8000,
+  "overfit": {
+   "clips": 16,
+   "steps": 3000,
+   "max_cer": 0.2
+  }
  },
  "dataset": {
   "match_voice_level": true
@@ -146,6 +151,15 @@
   "clips": 120,
   "per_voice": 50,
   "probes": "/state/id/texts/sulit.jsonl",
-  "baseline": null
+  "baseline": {
+   "_comment": "The same model with tiny-voca's built-in waveform generator instead of the neural vocoder.",
+   "voice": "/state/id/runs/main/voice/inference.pt",
+   "voices": {
+    "PR1": "PR1",
+    "LK1": "LK1",
+    "AP1": "AP1",
+    "AL1": "AL1"
+   }
+  }
  }
 }

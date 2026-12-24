@@ -20,8 +20,13 @@ It also closes the gaps that would stop a second start after an interruption:
 Whisper's scripts run through bungkus_whisper.py, so both sides of every comparison use our normaliser.
 The `texts` stage copies our frozen corpus instead of downloading and drawing one.
 `texts.voices_per_sentence` lets each sentence be read by some of the voices only, so more voices need not cost more.
+
+Two stages are ours:
+  overfit  after align: can the model learn a handful of clips by heart? If not, the data is wrong and training would be wasted
+  sulit    after eval: the teacher reads the hard set too, and every system is scored per category
 """
 import ctypes
+import difflib
 import fcntl
 import hashlib
 import importlib.util
@@ -52,6 +57,9 @@ BAGIAN = {"latih": "train", "validasi": "validation", "uji": "test"}
 spec = importlib.util.spec_from_file_location("resep", RESEP / "recipe.py")
 resep = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(resep)
+resep.STAGES[resep.STAGES.index("train"):resep.STAGES.index("train")] = ["overfit"]
+resep.STAGES[resep.STAGES.index("listen"):resep.STAGES.index("listen")] = ["sulit"]
+resep.RUN_STAGES.add("sulit")
 
 
 def variabel_layanan():
@@ -159,6 +167,17 @@ def salin_ke_lokal(daftar, tujuan=None):
     baru.write_text("".join(json.dumps(b, ensure_ascii=False) + "\n" for b in baris), encoding="utf-8")
     resep.log(f"{daftar}: {len(kurang)} dari {len(pasangan)} berkas ({perlu / 1e9:.2f} GB) disalin ke disk Pod dalam {time.time() - mulai:.0f} detik")
     return baru
+
+
+def hilang_atau_berulang(acuan, terdengar):
+    """Places where Whisper heard fewer or more words than the text has. Words only written apart or together do not count."""
+    a, b = acuan.split(), terdengar.split()
+    hasil = []
+    for jenis, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        kiri, kanan = "".join(a[i:j]), "".join(b[k:l])
+        if jenis != "equal" and j - i != l - k and difflib.SequenceMatcher(None, kiri, kanan, autojunk=False).ratio() < 0.7:
+            hasil.append(f"{' '.join(a[i:j]) or '(tidak ada)'} > {' '.join(b[k:l]) or '(tidak ada)'}")
+    return hasil
 
 
 class Penjalan(resep.Recipe):
@@ -352,6 +371,62 @@ class Penjalan(resep.Recipe):
             resep.log(f"train: belum ada checkpoint, folder lama dipindah ke {baru}")
         (folder / "STOP").unlink(missing_ok=True)
         super().train()
+
+    def overfit(self):
+        o = {"clips": 16, "steps": 3000, "max_cer": 0.2, **self.c["train"].get("overfit", {})}
+        anotasi, v, h = f"{self.v}/align/annotations", f"{self.v}/overfit", self.h / "overfit"
+        gpu = self.need_gpu("overfit")[0]
+        if not (h / "selesai").exists():
+            shutil.rmtree(h, ignore_errors=True)
+            self.tv(["-m", "tiny_voca.train", "--train", f"{anotasi}/train.jsonl", "--validation", f"{anotasi}/validation.jsonl",
+                     "--config", f"{self.v}/config.json", "--output", f"{v}/voice", "--device", "cuda", "--steps", o["steps"], "--subset", o["clips"],
+                     "--gan-start", o["steps"] + 1, "--teacher-hold", o["steps"] // 3, "--teacher-ramp", o["steps"] // 3, "--teacher-final", 0,
+                     "--save-every", o["steps"], "--max-seconds", "inf"], gpu, "overfit")
+            (h / "selesai").touch()
+        self.tv(["-m", "tiny_voca.evaluate", "--checkpoint", f"{v}/voice/inference.pt", "--annotations", anotasi, "--output", f"{v}/dengar",
+                 "--tag", "overfit", "--splits", "train", "--train-subset", o["clips"], "--per-voice", o["clips"], "--novel", 0, "--no-asr",
+                 "--device", "cuda"], gpu, "overfit")
+        contoh = json.loads((h / "dengar" / "report.json").read_text(encoding="utf-8"))["samples"]
+        for jenis in ("generated", "reference"):
+            (h / "dengar" / f"{jenis}.jsonl").write_text("".join(json.dumps(
+                {"id": c["id"], "text": c["text"], "audio": f"audio/{c[jenis]}"}, ensure_ascii=False) + "\n" for c in contoh), encoding="utf-8")
+        self.run("whisper", ["python", f"{SKRIP}whisper_score.py", "--out", f"{v}/asr.json", *self.whisper_args(),
+                             "--group", f"model={v}/dengar/generated.jsonl", "--group", f"guru={v}/dengar/reference.jsonl"], gpu, "overfit")
+        nilai = json.loads((h / "asr.json").read_text(encoding="utf-8"))["groups"]
+        resep.log(f"overfit: {len(contoh)} klip, CER model {nilai['model']['cer']:.1%}, guru {nilai['guru']['cer']:.1%}")
+        if nilai["model"]["cer"] > o["max_cer"]:
+            raise SystemExit(f"model tidak bisa menghafal {len(contoh)} klip (batas CER {o['max_cer']:.0%}). Periksa data sebelum melatih")
+
+    def sulit(self):
+        """The recipe's eval has already spoken the hard set with the model. Here the teacher reads it as well, unfiltered, and
+        Whisper scores everyone per category. Also lists the clips in which a word seems to be missing or repeated."""
+        soal, gpu = self.c["eval"]["probes"], self.need_gpu("sulit")[0]
+        for vid in self.voices:
+            if not (self.h / "corpus-sulit" / vid / "render.json").exists():
+                self.wait(self.teacher_job(soal, f"{self.v}/corpus-sulit/{vid}", vid, gpu, f"sulit-{vid}", ["--subtype", "PCM_16"]))
+        sistem = [s for s in ("model", "baseline") if (self.rh / "eval" / self.voices[0] / f"{s}-probes").exists()]
+        kelompok = [f"{vid} guru={self.v}/corpus-sulit/{vid}/render.json:wav" for vid in self.voices]
+        kelompok += [f"{vid} {s}={self.rv}/eval/{vid}/{s}-probes/render.json:wav" for vid in self.voices for s in sistem]
+        self.run("whisper", ["python", f"{SKRIP}whisper_score.py", "--out", f"{self.rv}/eval/asr-sulit.json", *self.whisper_args(),
+                             *(x for k in kelompok for x in ("--group", k))], gpu, "sulit")
+        nilai = json.loads((self.rh / "eval" / "asr-sulit.json").read_text(encoding="utf-8"))["groups"]
+        jenis = {b["id"]: b["category"] for b in self.jsonl(self.c["texts"]["corpus"]) if b["split"] == "sulit"}
+        kategori = sorted(set(jenis.values()))
+        laporan = [f"| suara, sistem | semua | {' | '.join(kategori)} |", "|---" * (len(kategori) + 2) + "|"]
+
+        def cer(baris):
+            salah = sum(b["cer"] * max(1, len(b["reference"])) for b in baris)
+            return f"{salah / max(1, sum(len(b['reference']) for b in baris)):.1%}"
+        for nama, isi in nilai.items():
+            laporan.append(f"| {nama} | {cer(isi['rows'])} | " + " | ".join(cer([b for b in isi["rows"] if jenis[b["id"]] == k]) for k in kategori) + " |")
+        laporan += ["", "Kata yang mungkin hilang atau berulang (acuan > terdengar), perlu didengarkan:", ""]
+        for berkas in ("asr.json", "asr-sulit.json"):
+            for nama, isi in json.loads((self.rh / "eval" / berkas).read_text(encoding="utf-8"))["groups"].items():
+                temuan = [(b["id"], t) for b in isi["rows"] if (t := hilang_atau_berulang(b["reference"], b["hypothesis"]))]
+                laporan.append(f"- {berkas} {nama}: {len(temuan)} dari {isi['clips']} klip")
+                laporan += [f"  - {i}: {'; '.join(t)}" for i, t in temuan]
+        (self.rh / "eval" / "sulit.md").write_text("\n".join(laporan) + "\n", encoding="utf-8")
+        print("\n".join(laporan), flush=True)
 
     def stage(self, name):
         sudah = self.marker(name).exists()

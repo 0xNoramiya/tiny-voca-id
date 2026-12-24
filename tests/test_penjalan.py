@@ -314,3 +314,48 @@ def test_vokoder_membaca_dari_disk_lokal(pod, monkeypatch, capsys):
     monkeypatch.setattr(modul, "SISA_DISK", 1e18)
     (lokal / str(fitur / "train/1.pt")[1:]).unlink()
     assert p.sesuaikan("engine", perintah)[5] == f"{fitur}/train.jsonl" and "dibaca langsung dari volume" in capsys.readouterr().out
+
+
+def test_kata_hilang_atau_berulang(pod):
+    pod.buat()
+    f = sys.modules["penjalan"].hilang_atau_berulang
+    assert f("dia pergi ke pasar", "dia pergi pasar") == ["ke > (tidak ada)"]
+    assert f("dia pergi ke pasar", "dia pergi pergi ke pasar") == ["(tidak ada) > pergi"]
+    assert f("di antara rumah dan pasar", "diantara rumah dan pasar") == [] == f("bebek itu enak", "bebeg itu enak")
+
+
+def test_overfit_menolak_data_yang_tidak_bisa_dihafal(pod):
+    p = pod.buat()
+    dengar = p.h / "overfit" / "dengar"
+    dengar.mkdir(parents=True)
+    (p.h / "overfit" / "selesai").touch()
+    (dengar / "report.json").write_text(json.dumps({"samples": [{"id": "a", "text": "halo", "generated": "g.wav", "reference": "r.wav"}]}))
+
+    def nilai(model):
+        (p.h / "overfit" / "asr.json").write_text(json.dumps({"groups": {"model": {"cer": model}, "guru": {"cer": 0.0}}}))
+    nilai(0.5)
+    with pytest.raises(SystemExit, match="menghafal"):
+        p.stage("overfit")
+    nilai(0.05)
+    p.stage("overfit")
+    skor = [c for c in pod.panggilan() if "/opt/recipe/scripts/whisper_score.py" in c["argv"]][-1]["argv"]
+    assert "model=/state/id/overfit/dengar/generated.jsonl" in skor
+
+
+def test_sulit_per_kategori(pod):
+    korpus = pod.rumah.parents[1] / "inputs" / "korpus.jsonl"
+    baris = [{"id": f"s{i}", "text": "x", "source": "s", "license": "l", "split": "sulit", "category": k} for i, k in enumerate(("angka", "kata-e"))]
+    korpus.write_text("".join(json.dumps(b) + "\n" for b in baris))
+    p = pod.buat()
+    p.reference = lambda vid: {"audio": "a.wav", "text": "t"}
+    p.c["eval"]["probes"] = "/state/id/texts/sulit.jsonl"
+    for vid in p.voices:
+        (p.rh / "eval" / vid / "model-probes").mkdir(parents=True)
+    hasil = lambda c1, c2: {"clips": 2, "rows": [{"id": "s0", "reference": "a" * 10, "hypothesis": "a" * 10, "cer": c1},
+                                               {"id": "s1", "reference": "a" * 30, "hypothesis": "a" * 30, "cer": c2}]}
+    (p.rh / "eval" / "asr.json").write_text(json.dumps({"groups": {}}))
+    (p.rh / "eval" / "asr-sulit.json").write_text(json.dumps({"groups": {"P1 guru": hasil(0, 0), "P1 model": hasil(0.2, 0.1)}}))
+    p.stage("sulit")
+    assert "| P1 model | 12.5% | 20.0% | 10.0% |" in (p.rh / "eval" / "sulit.md").read_text()
+    guru = [c["argv"] for c in pod.panggilan() if any(x.endswith("teacher_voxcpm.py") for x in c["argv"])]
+    assert [g[g.index("--set") + 1] for g in guru] == ["/state/id/texts/sulit.jsonl"] * len(p.voices)
