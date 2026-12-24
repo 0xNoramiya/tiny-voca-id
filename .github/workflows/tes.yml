@@ -1,0 +1,31 @@
+name: Tes
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RESEP_DIR: ${{ github.workspace }}/state/resep
+      MESIN_DIR: ${{ github.workspace }}/state/mesin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Periksa leksikon
+        run: python3 scripts/bangun.py
+      - name: Ambil resep dan mesin pada versi yang dipakai
+        run: |
+          for x in resep mesin; do
+            git init -q "state/$x"
+            git -C "state/$x" fetch -q --depth 1 "$(jq -r ".$x.repo" config/pin.json)" "$(jq -r ".$x.commit" config/pin.json)"
+            git -C "state/$x" checkout -q FETCH_HEAD
+          done
+      - name: Tes
+        run: uv run --no-project --python 3.12 --with pytest --with numpy --with soundfile python -m pytest -q tests

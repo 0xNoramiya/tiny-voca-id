@@ -1,0 +1,19 @@
+name: Kalimat baru
+description: Sumbang kalimat untuk data latih atau untuk tes
+title: "Kalimat baru"
+labels: [korpus]
+body:
+  - type: textarea
+    id: kalimat
+    attributes:
+      label: Kalimat
+      description: Satu kalimat per baris, 3 sampai 25 kata, seperti yang biasa kamu ucapkan. Jangan tulis nama lengkap, alamat, atau nomor orang sungguhan.
+    validations:
+      required: true
+  - type: checkboxes
+    id: izin
+    attributes:
+      label: Izin
+      options:
+        - label: Kalimat ini saya tulis sendiri dan boleh dipakai siapa saja dengan lisensi CC0.
+          required: true

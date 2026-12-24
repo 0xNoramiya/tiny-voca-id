@@ -1,0 +1,23 @@
+name: Angka, uang, jam, atau tanggal salah baca
+description: Tulisan dengan angka atau lambang yang dibaca keliru
+title: "Salah baca angka: "
+labels: [normalisasi]
+body:
+  - type: input
+    id: tulisan
+    attributes:
+      label: Tulisan
+      placeholder: Rapat pukul 08.15
+    validations:
+      required: true
+  - type: input
+    id: dibaca
+    attributes:
+      label: Sekarang dibaca
+  - type: input
+    id: seharusnya
+    attributes:
+      label: Seharusnya dibaca
+      placeholder: Rapat pukul delapan lewat lima belas
+    validations:
+      required: true

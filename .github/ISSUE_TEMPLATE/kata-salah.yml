@@ -1,0 +1,28 @@
+name: Kata salah baca
+description: Satu kata, nama, atau singkatan yang diucapkan keliru
+title: "Salah baca: "
+labels: [pengucapan]
+body:
+  - type: input
+    id: kata
+    attributes:
+      label: Kata
+    validations:
+      required: true
+  - type: input
+    id: dibaca
+    attributes:
+      label: Sekarang dibaca
+      description: Terisi sendiri kalau laporan dibuka dari halaman demo.
+  - type: input
+    id: seharusnya
+    attributes:
+      label: Seharusnya dibaca
+      description: "Tulis é untuk e pada enak dan ê untuk e pada besar. Contoh: bebek ditulis bébék. Boleh juga dijelaskan dengan kata lain yang bunyinya mirip."
+    validations:
+      required: true
+  - type: input
+    id: kalimat
+    attributes:
+      label: Contoh kalimat
+      description: Perlu kalau cara bacanya tergantung arti, seperti apel (buah) dan apel (upacara).
