@@ -1,0 +1,346 @@
+# Kasus uji normalisasi. Kolom: kategori<TAB>masukan<TAB>hasil yang benar. Hasil ditulis tangan, bukan disalin dari program.
+uang	Rp12.500	dua belas ribu lima ratus rupiah
+uang	Rp1,5 juta	satu koma lima juta rupiah
+uang	12rb	dua belas ribu
+uang	Rp12.500,50	dua belas ribu lima ratus rupiah lima puluh sen
+bilangan	1.250.000	satu juta dua ratus lima puluh ribu
+bilangan	3,14	tiga koma satu empat
+jam	pukul 08.15	pukul delapan lewat lima belas
+jam	pukul 08.00	pukul delapan
+jam	08.15–09.00	delapan lewat lima belas sampai sembilan
+tanggal	17/8/1945	tujuh belas Agustus seribu sembilan ratus empat puluh lima
+rentang	2020-2024	dua ribu dua puluh sampai dua ribu dua puluh empat
+tanggal	tahun 90-an	tahun sembilan puluhan
+persen	10%	sepuluh persen
+pecahan	1/2	setengah
+pecahan	3/4	tiga perempat
+urutan	ke-3	ketiga
+urutan	abad ke-19	abad kesembilan belas
+romawi	abad XIX	abad kesembilan belas
+romawi	Bab IV	Bab empat
+telepon	0812-3456-7890	nol delapan satu dua, tiga empat lima enam, tujuh delapan sembilan nol
+satuan	500 mg	lima ratus miligram
+satuan	38,5 °C	tiga puluh delapan koma lima derajat celsius
+satuan	60 km/jam	enam puluh kilometer per jam
+kali	3x sehari	tiga kali sehari
+akronim	BPJS	be pe je es
+akronim	RSUD	er es u de
+akronim	ASEAN dan Puskesmas	ASEAN dan Puskesmas
+ulang	anak2	anak-anak
+percakapan	yg tdk bisa dtg	yang tidak bisa datang
+alamat	info@contoh.co.id	info at contoh titik ko titik i de
+uang	Rp 12.500	dua belas ribu lima ratus rupiah
+uang	Rp. 12.500,-	dua belas ribu lima ratus rupiah
+uang	Rp12.500,00	dua belas ribu lima ratus rupiah
+uang	Harganya Rp5.000.	Harganya lima ribu rupiah.
+uang	Rp1.000	seribu rupiah
+uang	Rp100	seratus rupiah
+uang	Rp2 miliar	dua miliar rupiah
+uang	Rp1,25 triliun	satu koma dua lima triliun rupiah
+uang	Rp500 ribu	lima ratus ribu rupiah
+uang	Rp50rb	lima puluh ribu rupiah
+uang	Rp3jt	tiga juta rupiah
+uang	Rp5.000-Rp10.000	lima ribu rupiah sampai sepuluh ribu rupiah
+uang	Rp5-10 juta	lima sampai sepuluh juta rupiah
+uang	Rp10.000/kg	sepuluh ribu rupiah per kilogram
+uang	Rp150.000/bulan	seratus lima puluh ribu rupiah per bulan
+uang	US$20	dua puluh dolar Amerika
+uang	$5	lima dolar
+uang	US$1,5 miliar	satu koma lima miliar dolar Amerika
+uang	€100	seratus euro
+uang	RM25	dua puluh lima ringgit
+uang	100 USD	seratus dolar Amerika
+uang	12.500 rupiah	dua belas ribu lima ratus rupiah
+uang	Bayar 1,5jt dulu	Bayar satu koma lima juta dulu
+uang	10k	sepuluh ribu
+uang	gaji 5 jt	gaji lima juta
+uang	Uang Rp0	Uang nol rupiah
+uang	Rp1.234.567.890	satu miliar dua ratus tiga puluh empat juta lima ratus enam puluh tujuh ribu delapan ratus sembilan puluh rupiah
+bilangan	0	nol
+bilangan	10	sepuluh
+bilangan	11	sebelas
+bilangan	12	dua belas
+bilangan	19	sembilan belas
+bilangan	20	dua puluh
+bilangan	21	dua puluh satu
+bilangan	100	seratus
+bilangan	101	seratus satu
+bilangan	111	seratus sebelas
+bilangan	200	dua ratus
+bilangan	999	sembilan ratus sembilan puluh sembilan
+bilangan	1000	seribu
+bilangan	1001	seribu satu
+bilangan	1100	seribu seratus
+bilangan	2000	dua ribu
+bilangan	11.000	sebelas ribu
+bilangan	100.000	seratus ribu
+bilangan	1.000.000	satu juta
+bilangan	1.001.000	satu juta seribu
+bilangan	0,5	nol koma lima
+bilangan	2,75	dua koma tujuh lima
+bilangan	3.5	tiga koma lima
+bilangan	1,234,567	satu juta dua ratus tiga puluh empat ribu lima ratus enam puluh tujuh
+bilangan	007	nol nol tujuh
+bilangan	-5	minus lima
+bilangan	suhu -10 derajat	suhu minus sepuluh derajat
+bilangan	Ada 3 apel, 2 jeruk.	Ada tiga apel, dua jeruk.
+bilangan	Android 4.4.2	Android empat titik empat titik dua
+bilangan	100+ orang	seratus lebih orang
+bilangan	2 + 3 = 5	dua tambah tiga sama dengan lima
+bilangan	> 100	lebih dari seratus
+bilangan	≥ 18 tahun	lebih dari atau sama dengan delapan belas tahun
+bilangan	±50 orang	kurang lebih lima puluh orang
+bilangan	3271012345678901	tiga dua tujuh satu nol satu dua tiga empat lima enam tujuh delapan sembilan nol satu
+jam	pukul 08.30	pukul delapan lewat tiga puluh
+jam	jam 7	jam tujuh
+jam	jam 7.05	jam tujuh lewat lima
+jam	Pukul 13:45	Pukul tiga belas lewat empat puluh lima
+jam	19:00	sembilan belas
+jam	pukul 00.00	pukul nol nol
+jam	pukul 00.15	pukul nol lewat lima belas
+jam	pukul 24.00	pukul dua puluh empat
+jam	pukul 08.15 WIB	pukul delapan lewat lima belas we i be
+jam	20.30 WITA	dua puluh lewat tiga puluh WITA
+jam	pukul 08.00-16.00	pukul delapan sampai enam belas
+jam	jam 7-9 pagi	jam tujuh sampai sembilan pagi
+jam	Buka 08.00 - 17.00 setiap hari	Buka delapan sampai tujuh belas setiap hari
+jam	pukul 08.00 s.d. 12.00	pukul delapan sampai dua belas
+jam	pukul 10.15.30	pukul sepuluh lewat lima belas menit tiga puluh detik
+jam	Rapat mulai pukul 09.30.	Rapat mulai pukul sembilan lewat tiga puluh.
+jam	pkl. 09.00	pukul sembilan
+tanggal	17 Agustus 1945	tujuh belas Agustus seribu sembilan ratus empat puluh lima
+tanggal	17-08-1945	tujuh belas Agustus seribu sembilan ratus empat puluh lima
+tanggal	1945-08-17	tujuh belas Agustus seribu sembilan ratus empat puluh lima
+tanggal	17.08.1945	tujuh belas Agustus seribu sembilan ratus empat puluh lima
+tanggal	1/1/2025	satu Januari dua ribu dua puluh lima
+tanggal	31/12/99	tiga puluh satu Desember sembilan puluh sembilan
+tanggal	5/3/08	lima Maret nol delapan
+tanggal	12 Des 2023	dua belas Desember dua ribu dua puluh tiga
+tanggal	3 Okt	tiga Oktober
+tanggal	10-12 Mei	sepuluh sampai dua belas Mei
+tanggal	tanggal 17/8	tanggal tujuh belas Agustus
+tanggal	Senin, 5/10	Senin, lima Oktober
+tanggal	tgl 5	tanggal lima
+tanggal	tahun 1998	tahun seribu sembilan ratus sembilan puluh delapan
+tanggal	tahun 2000	tahun dua ribu
+tanggal	1990-an	seribu sembilan ratus sembilan puluhan
+tanggal	usia 20-an	usia dua puluhan
+tanggal	tahun 2000-an	tahun dua ribuan
+tanggal	Mei 2024	Mei dua ribu dua puluh empat
+rentang	5-10 kg	lima sampai sepuluh kilogram
+rentang	10-15%	sepuluh sampai lima belas persen
+rentang	3–5 hari	tiga sampai lima hari
+rentang	halaman 12-15	halaman dua belas sampai lima belas
+rentang	usia 6 - 12 tahun	usia enam sampai dua belas tahun
+rentang	10%-20%	sepuluh persen sampai dua puluh persen
+rentang	100-200 ribu	seratus sampai dua ratus ribu
+rentang	1.000-2.000 orang	seribu sampai dua ribu orang
+persen	2,5%	dua koma lima persen
+persen	100 %	seratus persen
+persen	naik 0,25%	naik nol koma dua lima persen
+persen	-3%	minus tiga persen
+pecahan	1/4	seperempat
+pecahan	1/3	sepertiga
+pecahan	2/3	dua pertiga
+pecahan	1/10	sepersepuluh
+pecahan	2 1/2 jam	dua setengah jam
+pecahan	½ sendok	setengah sendok
+pecahan	1½ gelas	satu setengah gelas
+pecahan	3/8	tiga perdelapan
+pecahan	buka 24/7	buka dua puluh empat jam tujuh hari
+urutan	ke-1	kesatu
+urutan	ke-2	kedua
+urutan	ke-21	kedua puluh satu
+urutan	Ke-5	Kelima
+urutan	HUT ke-79	HUT ketujuh puluh sembilan
+urutan	ke-100	keseratus
+urutan	ke-2 anaknya	kedua anaknya
+urutan	hari ke 7	hari ke tujuh
+urutan	ber-2	berdua
+romawi	kelas XII	kelas dua belas
+romawi	Pasal I	Pasal satu
+romawi	Perang Dunia II	Perang Dunia kedua
+romawi	Paku Buwono X	Paku Buwono kesepuluh
+romawi	Sultan Hamengkubuwono IX	Sultan Hamengkubuwono kesembilan
+romawi	Ratu Elizabeth II	Ratu Elizabeth kedua
+romawi	Semester III	Semester tiga
+romawi	Jilid VII	Jilid tujuh
+romawi	abad ke-XX	abad kedua puluh
+romawi	Gang III	Gang tiga
+telepon	081234567890	nol delapan satu dua, tiga empat lima enam, tujuh delapan sembilan nol
+telepon	+62 812-3456-7890	plus enam dua, delapan satu dua, tiga empat lima enam, tujuh delapan sembilan nol
+telepon	(021) 555-1234	nol dua satu, lima lima lima, satu dua tiga empat
+telepon	021-5551234	nol dua satu, lima lima lima satu dua tiga empat
+telepon	hubungi 119	hubungi satu satu sembilan
+telepon	Telepon 112 sekarang	Telepon satu satu dua sekarang
+telepon	1500-567	satu lima nol nol, lima enam tujuh
+telepon	kode pos 55281	kode pos lima lima dua delapan satu
+telepon	kode OTP 482913	kode o te pe empat delapan dua sembilan, satu tiga
+telepon	PIN 1234	PIN satu dua tiga empat
+satuan	5 kg	lima kilogram
+satuan	5kg	lima kilogram
+satuan	2,5 kg	dua koma lima kilogram
+satuan	170 cm	seratus tujuh puluh sentimeter
+satuan	10 km	sepuluh kilometer
+satuan	250 ml	dua ratus lima puluh mililiter
+satuan	3 l air	tiga liter air
+satuan	5 m	lima meter
+satuan	100 g	seratus gram
+satuan	36,6°C	tiga puluh enam koma enam derajat celsius
+satuan	-5 °C	minus lima derajat celsius
+satuan	90°	sembilan puluh derajat
+satuan	120 m2	seratus dua puluh meter persegi
+satuan	120 m²	seratus dua puluh meter persegi
+satuan	5 m³	lima meter kubik
+satuan	10 ha	sepuluh hektare
+satuan	8 GB	delapan gigabita
+satuan	100 Mbps	seratus megabit per detik
+satuan	5000 mAh	lima ribu miliampere jam
+satuan	220 V	dua ratus dua puluh volt
+satuan	450 watt	empat ratus lima puluh watt
+satuan	1.300 VA	seribu tiga ratus ve a
+satuan	10 mg/kg	sepuluh miligram per kilogram
+satuan	110 mg/dL	seratus sepuluh miligram per desiliter
+satuan	120/80 mmHg	seratus dua puluh per delapan puluh milimeter air raksa
+satuan	tekanan darah 120/80	tekanan darah seratus dua puluh per delapan puluh
+satuan	500 kkal	lima ratus kilokalori
+satuan	5 cc	lima cece
+satuan	2 thn	dua tahun
+satuan	20 tts/menit	dua puluh tetes per menit
+satuan	30 menit	tiga puluh menit
+satuan	pH 7	pe ha tujuh
+kali	3x1	tiga kali satu
+kali	3 x 1 tablet	tiga kali satu tablet
+kali	2 x 3 m	dua kali tiga meter
+kali	10x lipat	sepuluh kali lipat
+kali	ukuran 3 × 4	ukuran tiga kali empat
+banding	skor 2-1	skor dua satu
+banding	menang 3-0	menang tiga nol
+banding	skala 1:50.000	skala satu banding lima puluh ribu
+banding	rasio 1 : 10	rasio satu banding sepuluh
+akronim	KTP	ka te pe
+akronim	KTP-nya hilang	ka te pe-nya hilang
+akronim	kartu BPJS Kesehatan	kartu be pe je es Kesehatan
+akronim	NIK dan KK	NIK dan ka ka
+akronim	DPR RI	de pe er er i
+akronim	SMP Negeri 1	es em pe Negeri satu
+akronim	SMPN 5	es em pe en lima
+akronim	TNI dan Polri	te en i dan Polri
+akronim	UMKM	u em ka em
+akronim	COVID-19	COVID sembilan belas
+akronim	WIB	we i be
+akronim	BMKG	be em ka ge
+akronim	NASA	NASA
+akronim	UGD 24 jam	u ge de dua puluh empat jam
+akronim	RT 05/RW 02	er te nol lima, er we nol dua
+akronim	PT Maju Jaya	pe te Maju Jaya
+akronim	S.H.	es ha.
+akronim	B.J. Habibie	be je Habibie
+akronim	A4	A empat
+akronim	vitamin C	vitamin ce
+akronim	vitamin B12	vitamin be dua belas
+akronim	kelas 3B	kelas tiga be
+akronim	G20	ge dua puluh
+akronim	jaringan 4G	jaringan empat ge
+akronim	H1N1	ha satu en satu
+akronim	MP3	em pe tiga
+akronim	AC mati	a ce mati
+akronim	WA saya	we a saya
+akronim	golongan darah AB	golongan darah a be
+besar	TOLONG JANGAN PARKIR DI SINI	tolong jangan parkir di sini
+besar	DILARANG MEROKOK DI AREA RSUD	dilarang merokok di area er es u de
+besar	PENTING! Baca dulu.	penting! Baca dulu.
+ulang	buah-buahan	buah-buahan
+ulang	buah2an	buah-buahan
+ulang	mudah2an	mudah-mudahan
+ulang	jalan2	jalan-jalan
+ulang	berjalan2	berjalan-jalan
+ulang	anak2nya	anak-anaknya
+ulang	Teman2 semua	Teman-teman semua
+ulang	hati2 di jalan	hati-hati di jalan
+ulang	kira2 100	kira-kira seratus
+ulang	sayur-mayur	sayur-mayur
+percakapan	gk ada yg tau	gak ada yang tau
+percakapan	krn hujan	karena hujan
+percakapan	utk kamu	untuk kamu
+percakapan	dgn siapa	dengan siapa
+percakapan	jgn lupa	jangan lupa
+percakapan	udh makan blm?	udah makan belum?
+percakapan	Klo bisa skrg	Kalau bisa sekarang
+percakapan	sy lg di jln	saya lagi di jalan
+percakapan	makasih bgt	makasih banget
+percakapan	bbrp org	beberapa orang
+percakapan	gmn kabarnya	gimana kabarnya
+percakapan	otw	o te we
+percakapan	kpd yth. Bapak Budi	kepada yang terhormat Bapak Budi
+percakapan	wkwkwk lucu	wekaweka lucu
+singkatan	Jl. Sudirman No. 5	Jalan Sudirman nomor lima
+singkatan	di Jl. Merdeka	di jalan Merdeka
+singkatan	Gg. Mawar	Gang Mawar
+singkatan	dr. Andi	dokter Andi
+singkatan	Dr. Budi	Doktor Budi
+singkatan	Bersama Dr. Budi	Bersama doktor Budi
+singkatan	Rumah no 5	Rumah nomor lima
+singkatan	Prof. Siti	Profesor Siti
+singkatan	drg. Rina	dokter gigi Rina
+singkatan	H. Ahmad	Haji Ahmad
+singkatan	Bapak H. Ahmad	Bapak haji Ahmad
+singkatan	Ibu Hj. Aminah	Ibu hajah Aminah
+singkatan	beras, gula, dll.	beras, gula, dan lain-lain.
+singkatan	beras, gula, dll. dijual	beras, gula, dan lain-lain dijual
+singkatan	dsb.	dan sebagainya.
+singkatan	hlm. 12	halaman dua belas
+singkatan	a.n. Budi	atas nama Budi
+singkatan	s.d. Jumat	sampai dengan Jumat
+singkatan	Senin s/d Jumat	Senin sampai dengan Jumat
+singkatan	Kab. Banjar	Kabupaten Banjar
+singkatan	Kec. Tebet	Kecamatan Tebet
+singkatan	Lt. 3	Lantai tiga
+singkatan	Tn. Smith	Tuan Smith
+singkatan	No. 12/PUU/2020	Nomor dua belas garis miring pe u u garis miring dua ribu dua puluh
+singkatan	Tidak. No problem.	Tidak. No problem.
+alamat	www.contoh.id	we we we titik contoh titik i de
+alamat	https://contoh.go.id	contoh titik go titik i de
+alamat	contoh.com	contoh titik kom
+alamat	Buka contoh.com/daftar.	Buka contoh titik kom garis miring daftar.
+alamat	budi_01@contoh.com	budi garis bawah nol satu at contoh titik kom
+alamat	#IndonesiaMaju	tagar Indonesia Maju
+alamat	@budi	at budi
+campur	upload file ke Google Drive	upload file ke Google Drive
+campur	meeting jam 9 di Zoom	meeting jam sembilan di Zoom
+campur	Diskon 50% s.d. 31/12/2024!	Diskon lima puluh persen sampai dengan tiga puluh satu Desember dua ribu dua puluh empat!
+campur	Dosis 500 mg 3x sehari.	Dosis lima ratus miligram tiga kali sehari.
+campur	Kereta tiba pukul 06.45 di jalur 3.	Kereta tiba pukul enam lewat empat puluh lima di jalur tiga.
+campur	Gempa M 5,2 di Kab. Garut	Gempa em lima koma dua di kabupaten Garut
+campur	Suhu 38,5°C, minum obat!	Suhu tiga puluh delapan koma lima derajat celsius, minum obat!
+campur	Budi (12) sakit	Budi (dua belas) sakit
+campur	Penduduk 270 juta jiwa	Penduduk dua ratus tujuh puluh juta jiwa
+campur	Lahir: 5 Mei 1990	Lahir: lima Mei seribu sembilan ratus sembilan puluh
+campur	Kamar 12A	Kamar dua belas A
+campur	jarak 1,5 km dari sini	jarak satu koma lima kilometer dari sini
+tanda	Halo   dunia	Halo dunia
+tanda	Apa kabar???	Apa kabar???
+tanda	"Halo," katanya.	"Halo," katanya.
+tanda	“Halo,” katanya.	"Halo," katanya.
+tanda	dan/atau	dan atau
+tanda	pria/wanita	pria atau wanita
+tanda	Ayah & Ibu	Ayah dan Ibu
+tanda	Tunggu...	Tunggu…
+tanda	Iya.	Iya.
+tanda	Terima kasih 😊	Terima kasih
+tanda	satu - dua	satu—dua
+tanda	Jum'at	Jum'at
+tanda	apél pagi	apél pagi
+tanda	(halo)	(halo)
+tanda	baik* sekali	baik sekali
+jam	Minum pukul 06.00, 14.00, dan 22.00.	Minum pukul enam, empat belas, dan dua puluh dua.
+jam	pukul 07.30 atau 09.15	pukul tujuh lewat tiga puluh atau sembilan lewat lima belas
+tanggal	Hari Kartini diperingati setiap 21 April.	Hari Kartini diperingati setiap dua puluh satu April.
+tanggal	Buka sampai 5 Jan.	Buka sampai lima Januari.
+tanggal	Pada 5 Jan. toko tutup.	Pada lima Januari toko tutup.
+tanggal	Pada 5 Mei. Setelah itu libur.	Pada lima Mei. Setelah itu libur.
+tanggal	Terbit 30 Sep. 2026.	Terbit tiga puluh September dua ribu dua puluh enam.
+persen	Diskon 50% + 20% hari ini.	Diskon lima puluh persen tambah dua puluh persen hari ini.
+ulang	Masjid itu dikelilingi pohon - pohon.	Masjid itu dikelilingi pohon-pohon.
+ulang	Berlomba - lomba dalam kebaikan.	Berlomba-lomba dalam kebaikan.
+ulang	anak - anaknya sudah besar	anak-anaknya sudah besar

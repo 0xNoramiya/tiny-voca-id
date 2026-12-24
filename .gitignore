@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+.DS_Store
+
+# local state: Pod records, SSH key, downloaded results
+state/
+
+# built by scripts/bangun.py and scripts/susun_korpus.py
+frontend/dist/
+korpus/dibuang.tsv
+korpus/laporan.json
+
+# audio and models are published separately
+*.wav
+*.pt
+*.onnx

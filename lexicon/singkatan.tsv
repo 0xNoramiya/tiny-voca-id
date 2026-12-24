@@ -1,0 +1,78 @@
+# Singkatan bertitik. Kolom: singkatan<TAB>kepanjangan<TAB>syarat
+# Syarat: selalu, nama (hanya di depan huruf besar), angka (hanya di depan angka). Huruf besar dan kecil dibedakan jika ada tanda =.
+# Baris dicoba dari atas.
+Jl.	jalan	selalu
+Jln.	jalan	selalu
+Gg.	gang	selalu
+No.	nomor	angka
+No	nomor	angka
+Nmr.	nomor	angka
+Tgl.	tanggal	selalu
+Pkl.	pukul	angka
+Telp.	telepon	selalu
+Tlp.	telepon	selalu
+=Dr.	doktor	nama
+=dr.	dokter	selalu
+drg.	dokter gigi	selalu
+drh.	dokter hewan	selalu
+Drs.	doktorandus	nama
+Dra.	doktoranda	nama
+Prof.	profesor	selalu
+=Ir.	insinyur	nama
+=H.	haji	nama
+Hj.	hajah	nama
+Tn.	tuan	nama
+Ny.	nyonya	nama
+Nn.	nona	nama
+Sdr.	saudara	selalu
+Sdri.	saudari	selalu
+Bpk.	bapak	selalu
+Yth.	yang terhormat	selalu
+Kab.	kabupaten	nama
+Kec.	kecamatan	nama
+Kel.	kelurahan	nama
+Prov.	provinsi	nama
+Ds.	desa	nama
+St.	santo	nama
+dll.	dan lain-lain	selalu
+dsb.	dan sebagainya	selalu
+dst.	dan seterusnya	selalu
+dkk.	dan kawan-kawan	selalu
+tsb.	tersebut	selalu
+hlm.	halaman	selalu
+hal.	halaman	angka
+vol.	volume	angka
+ed.	edisi	angka
+s.d.	sampai dengan	selalu
+a.n.	atas nama	selalu
+a.l.	antara lain	selalu
+d.a.	dengan alamat	selalu
+u.p.	untuk perhatian	selalu
+u.b.	untuk beliau	selalu
+n.b.	catatan	selalu
+Jend.	jenderal	nama
+Letjen.	letnan jenderal	nama
+Kol.	kolonel	nama
+Kapt.	kapten	nama
+Lt.	lantai	angka
+Kav.	kaveling	angka
+Tbk.	terbuka	selalu
+Jan.	Januari	angka
+Feb.	Februari	angka
+Agt.	Agustus	angka
+Sept.	September	angka
+Okt.	Oktober	angka
+Nov.	November	angka
+Des.	Desember	angka
+S.Pd.	sarjana pendidikan	selalu
+S.Kom.	sarjana komputer	selalu
+S.Kep.	sarjana keperawatan	selalu
+S.Ked.	sarjana kedokteran	selalu
+S.Sos.	sarjana sosial	selalu
+S.Si.	sarjana sains	selalu
+M.Si.	magister sains	selalu
+M.Kes.	magister kesehatan	selalu
+M.Pd.	magister pendidikan	selalu
+Sp.PD	spesialis penyakit dalam	selalu
+Sp.A	spesialis anak	selalu
+Sp.OG	spesialis kebidanan dan kandungan	selalu

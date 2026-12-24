@@ -1,0 +1,31 @@
+{
+ "versi": 1,
+ "catatan": "Aturan normalisasi yang dibaca Python dan JavaScript. Pola memakai kelas ASCII saja supaya hasil keduanya sama. {B} dan {E} = batas kata, {N} = angka gaya Indonesia, {S} = skala.",
+ "makro": {
+  "B": "(?<![0-9A-Za-z])",
+  "E": "(?![0-9A-Za-z])",
+  "N": "(?:[0-9]{1,3}(?:\\.[0-9]{3})+(?:,[0-9]+)?|[0-9]+(?:,[0-9]+)?)",
+  "S": "(?:ribu|juta|miliar|milyar|triliun|rb|jt|k|K|M|T)",
+  "D": "(?:3[01]|[12][0-9]|0?[1-9])",
+  "O": "(?:1[0-2]|0?[1-9])",
+  "J": "(?:2[0-4]|[01]?[0-9])",
+  "BLN": "(?:Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember|Jan|Feb|Mar|Apr|Jun|Jul|Agu|Agt|Ags|Sep|Sept|Okt|Nov|Des)"
+ },
+ "digit": ["nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan"],
+ "ribuan": ["", "ribu", "juta", "miliar", "triliun", "kuadriliun"],
+ "huruf": {"a": "a", "b": "be", "c": "ce", "d": "de", "e": "e", "f": "ef", "g": "ge", "h": "ha", "i": "i", "j": "je", "k": "ka", "l": "el", "m": "em", "n": "en", "o": "o", "p": "pe", "q": "ki", "r": "er", "s": "es", "t": "te", "u": "u", "v": "ve", "w": "we", "x": "eks", "y": "ye", "z": "zet"},
+ "bulan": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+ "bulan_singkat": {"Jan": "Januari", "Feb": "Februari", "Mar": "Maret", "Apr": "April", "Jun": "Juni", "Jul": "Juli", "Agu": "Agustus", "Agt": "Agustus", "Ags": "Agustus", "Sep": "September", "Sept": "September", "Okt": "Oktober", "Nov": "November", "Des": "Desember"},
+ "skala": {"rb": "ribu", "k": "ribu", "K": "ribu", "jt": "juta", "M": "miliar", "T": "triliun", "milyar": "miliar"},
+ "mata_uang": {"Rp": "rupiah", "IDR": "rupiah", "US$": "dolar Amerika", "USD": "dolar Amerika", "S$": "dolar Singapura", "SGD": "dolar Singapura", "$": "dolar", "€": "euro", "EUR": "euro", "£": "pound", "¥": "yen", "RM": "ringgit", "MYR": "ringgit", "SAR": "riyal"},
+ "romawi_urut": ["abad", "dunia", "buwono", "hamengkubuwono", "hamengku", "pakubuwono", "paus", "paulus", "yohanes", "benediktus", "ratu", "raja", "sultan", "kaisar", "louis", "henry", "elizabeth", "charles", "mangkunegara"],
+ "romawi_satu": ["bab", "kelas", "jilid", "bagian", "tahap", "babak", "semester", "pasal", "tingkat", "golongan", "stadium", "seri", "blok", "tipe", "gelombang", "termin", "triwulan", "komisi", "eselon", "grade", "level", "zona", "wilayah", "ronde", "lampiran", "abad", "dunia", "buwono", "hamengkubuwono", "pakubuwono", "elizabeth"],
+ "konteks_skor": ["skor", "menang", "kalah", "imbang", "unggul", "tertinggal", "seri", "kedudukan", "agregat"],
+ "konteks_rasio": ["skala", "rasio", "perbandingan", "banding", "pengenceran"],
+ "konteks_digit": ["pos", "nik", "pin", "otp", "kode", "rekening", "resi", "telepon", "hotline", "hubungi", "whatsapp", "wa", "sms", "center", "ekstensi", "nip", "nisn", "npwp", "nopol", "darurat", "telp"],
+ "konteks_tensi": ["tensi", "darah", "sistolik"],
+ "konteks_tanggal": ["tanggal", "tgl", "senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu", "ahad"],
+ "konteks_kode": ["kelas", "golongan", "gol", "blok", "nomor", "gang", "rt", "rw", "jalan", "kavling", "kaveling", "unit", "gate", "tipe", "seri", "gedung", "ruang", "kamar", "pintu", "bus", "peron", "stadium"],
+ "domain": {"com": "kom", "co": "ko", "id": "i de", "net": "net", "org": "org", "go": "go", "ac": "a ce", "sch": "es ce ha", "or": "or", "web": "web", "my": "my", "gov": "gov", "edu": "edu", "io": "i o", "ai": "e ai", "www": "we we we"},
+ "fungsi": ["yang", "di", "ke", "dan", "nya", "pun", "lah", "kah", "si", "sang", "per", "dong", "sih", "kok", "deh", "nih", "tuh", "ya"]
+}
