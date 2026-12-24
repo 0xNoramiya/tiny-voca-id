@@ -195,13 +195,14 @@ def test_dibunuh_lalu_dijalankan_lagi(pod):
     assert pod.buat()
 
 
-def test_guru_memuat_bergiliran(pod):
+@pytest.mark.parametrize("skrip,tanda", [("teacher_voxcpm.py", "Warm up VoxCPMModel..."), ("voice_design.py", '{"id": "hangat-s11-0", "seconds": 3.1}')])
+def test_guru_memuat_bergiliran(pod, skrip, tanda):
     p = pod.buat()
     (pod.akar / "env/teacher/bin/python").write_text(
-        f"#!/bin/sh\necho mulai $(date +%s%N) >> {pod.akar}/urutan\nsleep 1\necho 'Warm up VoxCPMModel...'\n"
+        f"#!/bin/sh\necho mulai $(date +%s%N) >> {pod.akar}/urutan\nsleep 1\necho '{tanda}'\n"
         f"echo termuat $(date +%s%N) >> {pod.akar}/urutan\nsleep 2\n")
     awal = time.monotonic()
-    p.wait(*[p.start("teacher", ["python", "/opt/recipe/scripts/teacher_voxcpm.py"], "0", f"render-{n}") for n in range(3)])
+    p.wait(*[p.start("teacher", ["python", f"/opt/recipe/scripts/{skrip}"], "0", f"render-{n}") for n in range(3)])
     urutan = [x.split()[0] for x in (pod.akar / "urutan").read_text().splitlines()]
     assert urutan == ["mulai", "termuat"] * 3           # never two loading at once
     assert time.monotonic() - awal < 8                  # but they do run side by side (one after another would take 9 s)

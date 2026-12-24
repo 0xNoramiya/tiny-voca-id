@@ -69,7 +69,8 @@ def variabel_layanan():
     }
 
 
-TANDA_TERMUAT = b"Warm up VoxCPMModel"        # the teacher prints this once its weights are on the GPU
+GURU = ("teacher_voxcpm.py", "voice_design.py")
+TANDA_TERMUAT = (b"Warm up VoxCPMModel", b'{"id": ')      # printed once the weights are on the GPU, or with the first clip
 
 
 def ram_gb():
@@ -243,7 +244,7 @@ class Penjalan(resep.Recipe):
         penuh.update({k: str(v) for k, v in (env or {}).items()})
         Path(penuh["HOME"]).mkdir(parents=True, exist_ok=True)
         command = self.sesuaikan(service, command)
-        guru = any(x.endswith("teacher_voxcpm.py") for x in command)
+        guru = any(x.endswith(GURU) for x in command)
         if guru:
             self.tunggu_giliran()
         with (self.h / "logs" / f"{name}.log").open("a", encoding="utf-8") as catatan:
@@ -267,7 +268,8 @@ class Penjalan(resep.Recipe):
         while proses.poll() is None and time.monotonic() < akhir:
             with path.open("rb") as f:
                 f.seek(awal)
-                if TANDA_TERMUAT in f.read():
+                catatan = f.read()
+                if any(tanda in catatan for tanda in TANDA_TERMUAT):
                     return
             time.sleep(0.5)
 
