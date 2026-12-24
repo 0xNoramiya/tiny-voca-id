@@ -1,0 +1,27 @@
+{
+ "_comment": "Smoke test: every stage on 50 sentences and a few hundred steps. The audio and the model are thrown away.",
+ "proyek": "uji",
+ "language": "id",
+ "name": "Bahasa Indonesia (uji coba)",
+ "frontend": {"voice": "id", "locale": "id-ID", "min_count": 1, "max_merge_distance": 3.0, "abbreviations": [], "expansions": {},
+              "numbers": null, "module": "/inputs/frontend_id.py"},
+ "texts": {"corpus": "/inputs/korpus-uji.jsonl", "sha256": "7b74161b6fb472620fe478350eee05c837162b03291e97117df9a8bf7abb50a3"},
+ "teacher": {"kind": "voxcpm2", "mode": "ultimate", "cfg": 2.0, "steps": 25, "streams_per_gpu": "auto", "gb_per_stream": 7},
+ "whisper": {"model": "openai/whisper-large-v3", "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1", "language": "id", "max_cer": 0.05, "symbols": {}},
+ "voices": [
+  {"id": "P1", "label": "perempuan, suara rekaan", "kind": "design", "f0_hz": [150, 300],
+   "descriptions": {"hangat": "A warm Indonesian woman in her thirties, clear and friendly voice, speaking at a natural, steady pace",
+                    "berita": "A calm Indonesian woman in her forties, clear and neutral voice, reading the news at a steady pace"}},
+  {"id": "L1", "label": "laki-laki, suara rekaan", "kind": "design", "f0_hz": [70, 180],
+   "descriptions": {"tenang": "A calm Indonesian man in his forties, clear and warm voice, speaking at a natural, steady pace",
+                    "narator": "An Indonesian male narrator, deep and clear voice, reading at a relaxed pace"}}
+ ],
+ "design": {"sentences": ["Setiap pagi warga desa berjalan bersama ke sawah sambil bercerita tentang keluarga mereka.",
+                          "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar."],
+            "seeds": [11, 22], "shortlist": 2},
+ "gate": {"clips": 5, "max_cer": 0.08, "min_p808": 3.3},
+ "train": {"steps": 600, "gan_start": 300, "extra_args": ["--save-every", "100"]},
+ "extras": {"trim_edges": true, "neural_vocoder": true, "texture": false},
+ "vocoder": {"base_steps": 300, "fit_steps": 100, "pair_smooth": 9},
+ "eval": {"clips": 5, "per_voice": 5, "probes": null, "baseline": null}
+}

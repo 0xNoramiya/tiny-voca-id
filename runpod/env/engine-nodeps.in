@@ -1,0 +1,4 @@
+# installed with --no-deps, as the Dockerfile does
+vocos==0.1.0
+encodec==0.1.1
+einops==0.8.1

@@ -1,0 +1,101 @@
+# Running the recipe on RunPod
+
+RunPod Pods cannot run Docker or Compose, so the recipe's containers become Python environments on one Pod. The recipe stays at its pinned commit and is not edited.
+
+## Commands
+
+Set `RUNPOD_API_KEY` in your environment first. Nothing here prints or stores it.
+
+| Command | Does |
+|---|---|
+| `runpod/up` | Reads the live price and stock, shows the cost, asks, then creates the volume and the Pod and prepares them. If the GPU is out of stock it keeps trying for `--tunggu` minutes (15) |
+| `runpod/run config/uji.json all` | Copies this repository to the Pod and starts the stages there, detached. A finished stage is skipped |
+| `runpod/status` | Finished stages, clips and steps per hour, and everything on the account that costs money |
+| `runpod/down` | Copies results back to `state/hasil`, then deletes the Pod. The volume stays |
+| `runpod/down --hapus-volume` | Also deletes the volume, after a second question |
+
+`runpod/run ... --matikan` stops the Pod when the stages end, also when one fails.
+
+**Three things keep a forgotten Pod from costing money:** RunPod stops it at the `stopAt` time given at creation (`--hours`), `--matikan` stops it when the work ends, and `runpod/status` lists what is still billing. The network volume bills until you delete it.
+
+## How it hooks in
+
+`recipe.py` starts every job through one method, `Recipe.start(service, command, gpu, name, env)`. `runpod/penjalan.py` subclasses `Recipe` and replaces that method. It starts the service's own Python with the variables its container would have.
+
+| Service | Environment | Main pins |
+|---|---|---|
+| engine | `engine` | torch 2.8.0 cu128, transformers 4.57.1, numpy 2.3.5 |
+| teacher | `teacher` | torch 2.8.0 cu128, voxcpm 2.0.3, transformers 5.24.1 |
+| whisper | `teacher`, with its own model cache | same |
+| quality | `quality` | torch 2.8.0 CPU, torchmetrics 1.9.0 |
+
+The recipe's Dockerfiles pin only the main packages. `runpod/env/*.lock` pins every package with its hash.
+
+`/state`, `/inputs`, `/opt/hf`, `/opt/voxcpm` and `/opt/quality` are links to the network volume, so all paths match the containers. Each project has its own state folder on the volume, and `/state` points to the one that is running.
+
+## Storage
+
+| Where | What | Lost when |
+|---|---|---|
+| Network volume, `/workspace` | State, audio, features, checkpoints, models, packed environments | You delete it |
+| Pod disk | Unpacked environments, the two pinned repositories, a copy of the features while the vocoder trains | The Pod stops |
+
+`runpod/siapkan.sh` prepares a new Pod. The first time it builds the environments and downloads the models. After that it only unpacks them.
+
+## What the runner fixes
+
+| Gap in the recipe | Fix |
+|---|---|
+| `annotate` is started without `--resume`, so a second start fails | Added when its folder already holds a run |
+| `make_dataset` and `trim_edges` refuse a folder that is not empty | They write to `<folder>.tmp`, renamed when complete |
+| Training refuses a folder without a checkpoint | The folder is moved aside |
+| A clip list can end in half a line after a crash | The half line is cut off at the next start |
+| Jobs could outlive the runner and write twice | They stop with it, and a lock allows one runner per project |
+| `texts` drops sentences with digits and draws its own test set | Our stage copies the frozen corpus and checks its sha256 |
+| Whisper is scored with num2words | `runpod/bungkus_whisper.py` uses our normaliser on both sides |
+| `neural_vocoder` has three different defaults | The runner refuses a config that does not set it |
+| The number of teacher processes follows GPU memory only. Four of them loading at once used up a Pod with 30 GB of RAM and the kernel killed them | They load one after another, and RAM limits how many there are |
+| The vocoder opens 32 to 54 small files per step, which the network volume reads slowly | The files are copied to the Pod disk first |
+
+`frontend.numbers` is null and `frontend.module` is the single file `frontend/dist/frontend_id.py`. That file also installs our normaliser, because the recipe calls a custom front end only after splitting at punctuation.
+
+## Measured on 2026-12-24
+
+One RTX PRO 4500 (32 GB) at $0.72 per hour in EU-RO-1, 50 sentences read by two voices, 600 training steps.
+
+| What | Result |
+|---|---|
+| Teacher audio, 1 / 2 / 3 / 4 processes | 1,872 / 1,728 / 1,872 / 1,944 clips per hour, clips of 3.39 s on average. One 50 second window each, so differences this small mean nothing. The GPU is at 99% with one process: use one |
+| Voice training | 22.7 steps per second, 3.12 once the adversarial loss is on |
+| Vocoder training with critics | 5.23 steps per second |
+| Whisper large-v3 | 183 clips in 30 seconds, including loading the model |
+| First setup on an empty volume | 83 seconds |
+| Setup on another machine with a filled volume | 61 seconds after the first SSH login, plus 82 seconds for the image |
+| Runner killed during rendering | Resumed. The 15 clips already made were unchanged, byte for byte |
+| Runner killed at training step 580 | Resumed from the checkpoint at 500 and finished |
+| `stopAt` with a GPU job running | The Pod went off between 55 and 95 seconds after the time given |
+| `--matikan` | The Pod stopped by itself |
+| Two runners on one project | The second is refused, also on the network volume |
+| Small files on the volume | 166 written and 272 read per second. On the Pod disk: 777 and 27,296 |
+
+Not measured: alignment speed on thousands of clips, the local copy for the vocoder on a real Pod, other GPU types.
+
+RAM and CPUs differ between Pods of the same GPU type: we saw 30 GB with 8 CPUs, and 62 GB with 32. A stopped Pod can lose its GPU to someone else and then cannot start again, so everything needed to continue is on the volume, never on the Pod.
+
+## What a full run should cost
+
+10,000 sentences, two voices, 104,000 training steps, and the separate vocoder with 120,000 steps, at $0.72 per hour.
+
+| Stage | GPU hours | Based on |
+|---|---|---|
+| Voice candidates and quality gate | 1 | Estimate |
+| Teacher audio, about 23 hours of sound | 13.2 | Measured speed, length estimated from words |
+| Whisper check | 0.7 | Measured speed |
+| Alignment and features | 2 | Estimate |
+| Voice training | 8.7 | Measured speed |
+| Vocoder | 6.4 | Measured speed |
+| Overfit test, evaluation, hard set | 1.5 | Estimate |
+| Setup, retries, waiting | 3 | Estimate |
+| **Total** | **about 36.5** | **about $26** |
+
+The volume adds about $9 per month.

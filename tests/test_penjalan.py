@@ -1,0 +1,282 @@
+"""The RunPod runner, without a GPU: each environment's `python` is a stand-in that records how it was called.
+Needs the pinned recipe: RESEP_DIR=/path/to/tiny-voca-any-language python -m pytest tests/test_penjalan.py"""
+import json
+import os
+import signal
+import stat
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+AKAR = Path(__file__).resolve().parents[1]
+RESEP = os.environ.get("RESEP_DIR", "/opt/recipe")
+pytestmark = pytest.mark.skipif(not Path(RESEP, "recipe.py").exists(), reason="set RESEP_DIR ke resep yang dipasang")
+
+PALSU = """#!{py}
+import json, os, sys, time
+from pathlib import Path
+kunci = ("HF_HOME", "HF_HUB_OFFLINE", "TV_PROFILE", "CUDA_VISIBLE_DEVICES", "PATH", "HOME", "TVID_FRONTEND")
+with open({catatan!r}, "a") as f:
+    f.write(json.dumps(dict(argv=sys.argv[1:], pid=os.getpid(), env={{k: os.environ.get(k) for k in kunci}})) + "\\n")
+if "--output" in sys.argv:
+    d = Path(sys.argv[sys.argv.index("--output") + 1].replace("/state/", {state!r} + "/", 1))
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "separuh").write_text("x")
+    if os.environ.get("LAMBAT"):
+        time.sleep(float(os.environ["LAMBAT"]))
+    (d / "summary.json").write_text("{{}}")
+"""
+
+
+@pytest.fixture
+def pod(tmp_path, monkeypatch):
+    volume, env, state = tmp_path / "volume", tmp_path / "env", tmp_path / "state"
+    catatan = tmp_path / "panggilan.jsonl"
+    for nama in ("engine", "teacher", "quality"):
+        (env / nama / "bin").mkdir(parents=True)
+        python = env / nama / "bin" / "python"
+        python.write_text(PALSU.format(py=sys.executable, catatan=str(catatan), state=str(state)))
+        python.chmod(python.stat().st_mode | stat.S_IXUSR)
+    (volume / "inputs").mkdir(parents=True)
+    config = json.loads((AKAR / "config/uji.json").read_text())
+    korpus = volume / "inputs" / "korpus.jsonl"
+    korpus.write_bytes((AKAR / "config/uji/korpus.jsonl").read_bytes())
+    config["texts"]["corpus"] = str(korpus)
+    (tmp_path / "uji.json").write_text(json.dumps(config))
+    for k, v in dict(RESEP_DIR=RESEP, ENV_DIR=env, VOLUME_DIR=volume, STATE_LINK=state, GPUS="0", LOKAL_DIR=tmp_path / "lokal").items():
+        monkeypatch.setenv(k, str(v))
+    monkeypatch.setenv("TVID_HOME_UJI", str(tmp_path / "home"))
+    monkeypatch.delenv("RUNPOD_POD_ID", raising=False)
+
+    class Pod:
+        config_path, akar, rumah = tmp_path / "uji.json", tmp_path, volume / "state" / "uji"
+
+        def panggilan(self):
+            return [json.loads(x) for x in catatan.read_text().splitlines()] if catatan.exists() else []
+
+        def buat(self):
+            sys.path.insert(0, str(AKAR / "runpod"))
+            sys.modules.pop("penjalan", None)
+            import penjalan
+            asli = penjalan.variabel_layanan
+            penjalan.variabel_layanan = lambda: {k: (e, {**v, "HOME": str(tmp_path / "home")}) for k, (e, v) in asli().items()}
+            p = penjalan.Penjalan(self.config_path)
+            for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                signal.signal(s, signal.SIG_DFL)
+            return p
+    return Pod()
+
+
+def test_teks_beku_dan_pembagian(pod):
+    p = pod.buat()
+    p.stage("texts")
+    baris = p.jsonl(p.h / "texts" / "texts.jsonl")
+    pisah = json.loads((p.h / "texts" / "splits.json").read_text())
+    assert len(baris) == 50 and {k: len(v) for k, v in pisah.items()} == {"validation": 5, "test": 5}
+    assert any("45.000" in b["text"] for b in baris)          # the recipe's own stage would have dropped it
+    assert (p.h / ".done" / "texts").exists()
+    catatan = p.jsonl(p.h / "waktu.jsonl")
+    p.stage("texts")
+    assert p.jsonl(p.h / "waktu.jsonl") == catatan == [{**catatan[0], "tahap": "texts", "hasil": "selesai"}]
+
+
+def test_korpus_yang_berubah_ditolak(pod):
+    p = pod.buat()
+    with open(p.c["texts"]["corpus"], "a") as f:
+        f.write("\n")
+    with pytest.raises(SystemExit, match="sha256"):
+        p.stage("texts")
+    assert not (p.h / ".done" / "texts").exists()
+
+
+def test_lingkungan_tiap_layanan(pod):
+    p = pod.buat()
+    p.run("engine", ["python", "a"])
+    (p.h / "profile.json").write_text("{}")
+    p.run("engine", ["python", "b"], gpu="0")
+    p.run("teacher", ["python", "c"], gpu="0")
+    p.run("whisper", ["python", "/opt/recipe/scripts/whisper_check.py", "--root", "r"], gpu="0")
+    p.run("quality", ["python", "d"])
+    e0, e1, g, w, q = pod.panggilan()
+    assert e0["env"]["TV_PROFILE"] is None and e0["env"]["CUDA_VISIBLE_DEVICES"] == ""
+    assert e1["env"]["TV_PROFILE"] == "/state/id/profile.json" and e1["env"]["CUDA_VISIBLE_DEVICES"] == "0"
+    assert (e1["env"]["HF_HOME"], g["env"]["HF_HOME"], w["env"]["HF_HOME"], q["env"]["HF_HOME"]) == (
+        "/opt/hf", "/opt/voxcpm/hf", "/state/shared/hf", "/opt/quality/hf")
+    assert w["env"]["PATH"].split(":")[0].endswith("env/teacher/bin") and w["env"]["TVID_FRONTEND"] == "/inputs/frontend_id.py"
+    assert w["argv"][0].endswith("bungkus_whisper.py") and w["argv"][1:] == ["/opt/recipe/scripts/whisper_check.py", "--root", "r"]
+
+
+def test_annotate_melanjutkan(pod):
+    p = pod.buat()
+    perintah = ["python", "tv.py", "-m", "tiny_voca.annotate", "--features", "f", "--output", "/state/id/align/annotations"]
+    p.run("engine", perintah)
+    assert "--resume" not in pod.panggilan()[-1]["argv"]
+    (p.h / "align" / "annotations" / "annotations.json").write_text("{}")
+    p.run("engine", perintah)
+    assert pod.panggilan()[-1]["argv"][-1] == "--resume"
+
+
+def test_dataset_utuh_atau_tidak_ada(pod):
+    p = pod.buat()
+    tujuan = p.h / "dataset" / "raw"
+    perintah = ["python", "/opt/recipe/scripts/make_dataset.py", "--output", "/state/id/dataset/raw"]
+    p.layanan["quality"][1]["LAMBAT"] = "30"
+    proses, _ = p.start("quality", perintah)
+    while not pod.panggilan():
+        time.sleep(0.05)
+    time.sleep(0.2)
+    os.killpg(proses.pid, signal.SIGKILL)
+    proses.wait()
+    assert not tujuan.exists() and tujuan.with_name("raw.tmp").exists()
+    p.layanan["quality"][1].pop("LAMBAT")
+    p.run("quality", perintah)
+    assert sorted(x.name for x in tujuan.iterdir()) == ["separuh", "summary.json"] and not tujuan.with_name("raw.tmp").exists()
+    with pytest.raises(SystemExit, match="sudah lengkap"):
+        p.run("quality", perintah)
+
+
+def test_kegagalan_menghentikan_tahap(pod):
+    p = pod.buat()
+    (pod.akar / "env/quality/bin/python").write_text("#!/bin/sh\nexit 3\n")
+    with pytest.raises(SystemExit, match="failed: dataset"):
+        p.stage("dataset")
+    assert not p.marker("dataset").exists() and p.jsonl(p.h / "waktu.jsonl")[-1]["hasil"] == "gagal"
+
+
+def test_baris_terpotong(pod):
+    p = pod.buat()
+    folder = p.h / "corpus/P1/shard-0"
+    folder.mkdir(parents=True)
+    utuh = '{"id": "a"}\n{"id": "b"}\n'
+    for isi in (utuh + '{"id": "c', utuh + '{"id": "c\n', utuh, ""):
+        (folder / "clips.jsonl").write_text(isi)
+        sys.modules["penjalan"].rapikan_jsonl(folder / "clips.jsonl")
+        assert (folder / "clips.jsonl").read_text() == (utuh if isi else "")
+
+
+def test_latihan_tanpa_checkpoint_dipindah(pod, monkeypatch):
+    p = pod.buat()
+    suara = p.rh / "voice"
+    suara.mkdir(parents=True)
+    (suara / "metrics.jsonl").write_text('{"step": 10}\n')
+    monkeypatch.setattr(sys.modules["penjalan"].resep.Recipe, "train", lambda self: None)
+    p.train()
+    assert not suara.exists() and list(p.rh.glob("voice.batal-*/metrics.jsonl"))
+    suara.mkdir()
+    (suara / "last.pt").write_text("x")
+    p.train()
+    assert (suara / "last.pt").exists()
+
+
+def test_dibunuh_lalu_dijalankan_lagi(pod):
+    """SIGKILL on the runner takes its job along, and a second runner is refused while the first one lives."""
+    kode = ("import sys; sys.path.insert(0, sys.argv[1]); import penjalan\n"
+            "asli = penjalan.variabel_layanan\n"
+            "penjalan.variabel_layanan = lambda: {k: (e, {**v, 'HOME': sys.argv[3], 'LAMBAT': '60'}) for k, (e, v) in asli().items()}\n"
+            "p = penjalan.Penjalan(sys.argv[2]); p.run('quality', ['python', 'x', '--output', '/state/id/lama'])")
+    jalan = [sys.executable, "-c", kode, str(AKAR / "runpod"), str(pod.config_path), str(pod.akar / "home")]
+    pertama = subprocess.Popen(jalan)
+    while not pod.panggilan():
+        time.sleep(0.05)
+    kedua = subprocess.run(jalan, capture_output=True, text=True, timeout=30)
+    assert kedua.returncode != 0 and "masih berjalan" in kedua.stderr
+    pertama.kill()
+    pertama.wait()
+    anak = pod.panggilan()[0]["pid"]
+    for _ in range(100):
+        if not Path(f"/proc/{anak}").exists() or Path(f"/proc/{anak}/stat").read_text().split(")")[1].split()[0] == "Z":
+            break
+        time.sleep(0.05)
+    else:
+        pytest.fail("pekerjaan masih hidup setelah penjalannya dibunuh")
+    assert pod.buat()
+
+
+def test_guru_memuat_bergiliran(pod):
+    p = pod.buat()
+    (pod.akar / "env/teacher/bin/python").write_text(
+        f"#!/bin/sh\necho mulai $(date +%s%N) >> {pod.akar}/urutan\nsleep 1\necho 'Warm up VoxCPMModel...'\n"
+        f"echo termuat $(date +%s%N) >> {pod.akar}/urutan\nsleep 2\n")
+    awal = time.monotonic()
+    p.wait(*[p.start("teacher", ["python", "/opt/recipe/scripts/teacher_voxcpm.py"], "0", f"render-{n}") for n in range(3)])
+    urutan = [x.split()[0] for x in (pod.akar / "urutan").read_text().splitlines()]
+    assert urutan == ["mulai", "termuat"] * 3           # never two loading at once
+    assert time.monotonic() - awal < 8                  # but they do run side by side (one after another would take 9 s)
+
+
+def test_guru_yang_mati_tidak_menahan_giliran(pod):
+    p = pod.buat()
+    (pod.akar / "env/teacher/bin/python").write_text("#!/bin/sh\nexit 1\n")
+    awal = time.monotonic()
+    with pytest.raises(SystemExit, match="failed: a, b"):
+        p.wait(*[p.start("teacher", ["python", "/opt/recipe/scripts/teacher_voxcpm.py"], "0", n) for n in "ab"])
+    assert time.monotonic() - awal < 5
+
+
+def test_aliran_dibatasi_ram(pod, monkeypatch):
+    p = pod.buat()
+    modul = sys.modules["penjalan"]
+    p.gpu_info, p.c["teacher"]["streams_per_gpu"] = [("0", 32), ("1", 32)], 4
+    for ram, harap in ((None, 8), (200, 8), (30, 4), (15, 2), (3, 1)):
+        monkeypatch.setattr(modul, "ram_gb", lambda ram=ram: ram)
+        assert len(p.streams()) == harap
+    monkeypatch.setattr(modul, "ram_gb", lambda: 15)
+    assert p.streams() == [("0", 0), ("1", 0)]          # one on each GPU before a second on either
+
+
+def test_kehabisan_ram_disebut(pod, monkeypatch):
+    p = pod.buat()
+    hitung = iter([4, 8])
+    monkeypatch.setattr(sys.modules["penjalan"], "terbunuh_oom", lambda: next(hitung))
+    (pod.akar / "env/quality/bin/python").write_text("#!/bin/sh\nkill -9 $$\n")
+    with pytest.raises(SystemExit, match="failed: x.*Kehabisan RAM: kernel menghentikan 4 proses"):
+        p.run("quality", ["python", "x"], name="x")
+
+
+def test_mematikan_pod_dengan_runpodctl_lama_dan_baru(pod, monkeypatch, capsys):
+    pod.buat()
+    modul, bin_ = sys.modules["penjalan"], pod.akar / "bin"
+    bin_.mkdir()
+    monkeypatch.setenv("PATH", f"{bin_}:/usr/bin:/bin")
+    modul.matikan_pod()
+    assert "bukan Pod" in capsys.readouterr().out
+    monkeypatch.setenv("RUNPOD_POD_ID", "p1")
+    monkeypatch.delenv("RUNPOD_API_KEY", raising=False)
+    modul.matikan_pod()
+    assert "POD MASIH BERJALAN DAN BERBIAYA" in capsys.readouterr().out
+    for lama in ("stop pod", "pod stop"):
+        (bin_ / "runpodctl").write_text(f'#!/bin/sh\n[ "$1 $2" = "{lama}" ] && [ "$3" = p1 ]\n')
+        (bin_ / "runpodctl").chmod(0o755)
+        modul.matikan_pod()
+        assert f"permintaan berhenti diterima (runpodctl {lama})" in capsys.readouterr().out
+
+
+def test_vokoder_membaca_dari_disk_lokal(pod, monkeypatch, capsys):
+    p = pod.buat()
+    modul, fitur, pasangan = sys.modules["penjalan"], p.h / "align/features", p.h / "runs/main/pairs"
+    for folder in (fitur / "train", pasangan):
+        folder.mkdir(parents=True)
+    for i in range(3):
+        (fitur / f"train/{i}.pt").write_bytes(b"f" * (i + 1))
+        (pasangan / f"{i}.pt").write_bytes(b"p" * (i + 1))
+    (fitur / "train.jsonl").write_text("".join(json.dumps({"id": i, "speaker": "P1", "path": f"train/{i}.pt"}) + "\n" for i in range(3)))
+    (pasangan / "pairs.jsonl").write_text("".join(json.dumps({"id": i, "path": str(fitur / f"train/{i}.pt"), "pair": str(pasangan / f"{i}.pt")}) + "\n" for i in range(3)))
+    perintah = ["python", "/opt/recipe/scripts/tv.py", "-m", "tiny_voca.train_vocoder", "--manifests", f"{fitur}/train.jsonl", "--validation",
+                f"{fitur}/train.jsonl", "--pairs", f"{pasangan}/pairs.jsonl", "--output", f"{p.rv}/vocoder-base", "--steps", 10]
+    baru = p.sesuaikan("engine", perintah)
+    assert baru[:5] == perintah[:5] and baru[10:] == ["--output", f"{p.rv}/vocoder-base", "--steps", "10"]
+    lokal = pod.akar / "lokal"
+    for daftar, kunci in ((baru[5], ["path"]), (baru[7], ["path"]), (baru[9], ["path", "pair"])):
+        for i, b in enumerate(p.jsonl(Path(daftar))):
+            for k in kunci:
+                assert Path(b[k]).is_relative_to(lokal) and Path(b[k]).read_bytes() == (b"f" if k == "path" else b"p") * (i + 1)
+    assert "3 dari 3 berkas" in capsys.readouterr().out
+    (lokal / str(fitur / "train/1.pt")[1:]).write_bytes(b"")           # a copy that was cut short is made again, the rest is kept
+    p.sesuaikan("engine", perintah)
+    assert "1 dari 3 berkas" in capsys.readouterr().out
+    monkeypatch.setattr(modul, "SISA_DISK", 1e18)
+    (lokal / str(fitur / "train/1.pt")[1:]).unlink()
+    assert p.sesuaikan("engine", perintah)[5] == f"{fitur}/train.jsonl" and "dibaca langsung dari volume" in capsys.readouterr().out

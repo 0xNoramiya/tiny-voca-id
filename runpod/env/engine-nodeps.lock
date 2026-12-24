@@ -1,0 +1,11 @@
+einops==0.8.1 \
+    --hash=sha256:919387eb55330f5757c6bea9165c5ff5cfe63a642682ea788a6d472576d81737 \
+    --hash=sha256:de5d960a7a761225532e0f1959e5315ebeafc0cd43394732f103ca44b9837e84
+    # via -r engine-nodeps.in
+encodec==0.1.1 \
+    --hash=sha256:36dde98ccfe6c51a15576476cadfcb3b35a63507b8b8555abd69889a6fba6772
+    # via -r engine-nodeps.in
+vocos==0.1.0 \
+    --hash=sha256:0ac13eaef68596074301e912d781399b3defa4b4ca60b6bc52c8a4b9209ca235 \
+    --hash=sha256:b488224dbe398ff7d4790a027ad659478b4bc02e465db992c62c12b32ca043d8
+    # via -r engine-nodeps.in
