@@ -10,10 +10,11 @@ The stage `vokal` in runpod/penjalan.py does both. `--suara PR1` also reads the 
 
 `ukur` aligns every clip twice per written e, once with each vowel, with the phone recogniser that also times the phones. The
 difference of the two path scores is the evidence: the higher, the more the audio sounds like e.
-The recogniser is not neutral. After s or c it hears nearly every schwa as e, and it leans to e for some voices. `laporan` therefore
-compares a vowel only with the same voice's vowels after the same sound: 1 is what the lexicon's vowel usually gets there, -1 what the
-other vowel usually gets. It then lists the words that are heard the other way again and again (fix the lexicon), and the clips with a
-vowel at -1 or below (`--buang`, do not train on them).
+The recogniser is not neutral. After s or c it hears nearly every schwa as e, and it leans to e for some voices. `laporan` therefore puts
+the voices on one scale and compares a vowel only with vowels after the same sound: 1 is what the lexicon's vowel usually gets there, -1
+what the other vowel usually gets. It then lists the words that are heard the other way again and again: fix the lexicon, or keep it if
+the teacher is the one who is wrong. `--buang` lists the clips not to train on: those with a vowel at -1 or below, and for a word whose
+median is -0.5 or below every clip that is heard the other way.
 """
 import argparse
 import collections
@@ -78,37 +79,50 @@ def ukur(a):
         raise SystemExit("banyak klip berbunyi lain di mesin latih: profile.json dibuat dengan leksikon yang berbeda, jalankan lagi tahap profile")
 
 
-def ukuran(semua, sedikit=30):
-    """previous phone: (typical evidence of e, typical evidence of schwa). Sounds with few examples share one entry."""
-    kumpul = collections.defaultdict(lambda: {"e": [], "ə": []})
-    for x in semua:
-        kumpul[x["kiri"]][x["leksikon"]].append(x["bukti"])
-        kumpul[None][x["leksikon"]].append(x["bukti"])
-    return {k: (statistics.median(v["e"]), statistics.median(v["ə"])) for k, v in kumpul.items() if k is None or min(map(len, v.values())) >= sedikit}
+def setara(vokal, kunci, sedikit):
+    """Rescales the values of every group so that 1 is the median of its e and -1 the median of its schwa. Where one of the two is rare it
+    is put at the usual distance from the other. Leaves out the groups in which the two sound nearly the same to the recogniser."""
+    grup = collections.defaultdict(lambda: {"e": [], "ə": []})
+    for x in vokal:
+        grup[x[kunci]][x["leksikon"]].append(x["nilai"])
+    tengah = {}
+    for nama, isi in grup.items():
+        e, schwa = (statistics.median(isi[v]) if len(isi[v]) >= sedikit else None for v in ("e", "ə"))
+        e, schwa = (1, -1) if e is None and schwa is None else (schwa + 2 if e is None else e, e - 2 if schwa is None else schwa)
+        if e - schwa >= 0.5:
+            tengah[nama] = (e + schwa, e - schwa)
+    return [{**x, "nilai": (2 * x["nilai"] - tengah[x[kunci]][0]) / tengah[x[kunci]][1]} for x in vokal if x[kunci] in tengah]
+
+
+def nilai_vokal(klip):
+    """Every vowel with `nilai`: 1 sounds like e, -1 like schwa, first on the scale of its voice, then on that of the sound before it."""
+    return setara(setara([{**x, "klip": k["klip"], "suara": k["suara"], "nilai": x["bukti"]} for k in klip for x in k["e"]], "suara", 1), "kiri", 20)
 
 
 def laporan(a):
     klip = [json.loads(b) for path in a.berkas for b in Path(path).read_text(encoding="utf-8").splitlines()]
-    acuan = {s: ukuran([x for k in klip if k["suara"] == s for x in k["e"]]) for s in {k["suara"] for k in klip}}
-    kumpul, buang = collections.defaultdict(list), {}
-    for k in klip:
-        for x in k["e"]:
-            e, schwa = acuan[k["suara"]].get(x["kiri"], acuan[k["suara"]][None])
-            nilai = (2 * x["bukti"] - e - schwa) / (e - schwa) * (1 if x["leksikon"] == "e" else -1)
-            kumpul[x["kata"], x["baca"], x["ke"], x["leksikon"], x["sumber"]].append((nilai, k["suara"]))
-            if nilai <= a.batas:
-                buang.setdefault(k["klip"], []).append(x["kata"])
+    kumpul, buang = collections.defaultdict(list), collections.defaultdict(set)
+    for x in nilai_vokal(klip):
+        nilai = x["nilai"] if x["leksikon"] == "e" else -x["nilai"]
+        kumpul[x["kata"], x["baca"], x["ke"], x["leksikon"], x["sumber"]].append((nilai, x["suara"], x["klip"]))
+        if nilai <= a.batas:
+            buang[x["klip"]].add(x["kata"])
     for v in ("e", "ə"):
-        nilai = [n for k, isi in kumpul.items() if k[3] == v for n, _ in isi]
+        nilai = [n for k, isi in kumpul.items() if k[3] == v for n, *_ in isi]
         print(f"{v}: {len(nilai)} kali, lebih mirip bacaan leksikon {sum(n > 0 for n in nilai) / max(1, len(nilai)):.1%}")
-    keluar = [(statistics.median(n for n, _ in isi), k, isi) for k, isi in kumpul.items() if len(isi) >= a.minimal]
+    keluar = [(statistics.median(n for n, *_ in isi), k, isi) for k, isi in kumpul.items() if len(isi) >= a.minimal]
     keluar = sorted((x for x in keluar if x[0] < 0), key=lambda x: (x[0] * len(x[2]), x[1]))
     a.keluar.write_text("kata\tbaca\tbunyi ke\tleksikon\tsumber\tklip\tnilai tengah\tsuara\n" + "".join(
-        f"{k[0]}\t{k[1]}\t{k[2]}\t{k[3]}\t{k[4]}\t{len(isi)}\t{m:.2f}\t{' '.join(sorted({s for _, s in isi}))}\n" for m, k, isi in keluar), encoding="utf-8")
+        f"{k[0]}\t{k[1]}\t{k[2]}\t{k[3]}\t{k[4]}\t{len(isi)}\t{m:.2f}\t{' '.join(sorted({s for _, s, _ in isi}))}\n" for m, k, isi in keluar), encoding="utf-8")
     print(f"{len(keluar)} kata lebih sering terdengar lain -> {a.keluar}")
+    for m, k, isi in keluar:
+        if m <= a.batas_kata:
+            for n, _, nama in isi:
+                if n < 0:
+                    buang[nama].add(k[0])
     if a.buang:
-        a.buang.write_text("".join(f"{k}\t{' '.join(v)}\n" for k, v in sorted(buang.items())), encoding="utf-8")
-        print(f"{len(buang)} dari {len(klip)} klip memuat vokal yang jelas lain -> {a.buang}")
+        a.buang.write_text("".join(f"{k}\t{' '.join(sorted(v))}\n" for k, v in sorted(buang.items())), encoding="utf-8")
+        print(f"{len(buang)} dari {len(klip)} klip memuat vokal yang lain dari leksikon -> {a.buang}")
 
 
 def main():
@@ -125,6 +139,7 @@ def main():
     s.add_argument("--minimal", type=int, default=3, help="fewest clips with the word")
     s.add_argument("--buang", type=Path, help="write the clips whose vowel is clearly the other one")
     s.add_argument("--batas", type=float, default=-1.0, help="a vowel counts as clearly the other one at this score or below")
+    s.add_argument("--batas-kata", type=float, default=-0.5, help="a word is read the other way at this median or below")
     s.set_defaults(jalan=laporan)
     a = p.parse_args()
     a.jalan(a)
