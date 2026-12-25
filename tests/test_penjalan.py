@@ -98,6 +98,24 @@ def test_kalimat_dibagi_rata_antar_suara(pod):
     assert max(map(len, bagian.values())) - min(map(len, bagian.values())) <= 2
 
 
+def test_kalimat_panjang_tambahan(pod):
+    config = json.loads(pod.config_path.read_text())
+    config["voices"] = [{**config["voices"][0], "id": v} for v in ("A", "B")]
+    config["texts"]["voices_per_sentence"] = 1
+    pod.config_path.write_text(json.dumps(config))
+    p = pod.buat()
+    p.stage("texts")
+    sebelum = {v: p.bagian_suara(v) for v in p.voices}
+    v, w = p.voices
+    p.c["texts"]["extra_long"] = {v: 2}
+    punya, ditahan = {b["id"] for b in sebelum[v]}, {i for ids in json.loads((p.h / "texts" / "splits.json").read_text()).values() for i in ids}
+    baru = [b for b in p.bagian_suara(v) if b["id"] not in punya]
+    sisa = [b for b in p.jsonl(p.h / "texts" / "texts.jsonl") if b["id"] not in punya | {b["id"] for b in baru} | ditahan]
+    assert len(baru) == 2 and len(p.bagian_suara(v)) == len(punya) + 2
+    assert min(len(b["text"]) for b in baru) >= max(len(b["text"]) for b in sisa)
+    assert p.bagian_suara(w) == sebelum[w]
+
+
 def test_korpus_yang_berubah_ditolak(pod):
     p = pod.buat()
     with open(p.c["texts"]["corpus"], "a") as f:

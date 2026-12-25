@@ -20,6 +20,7 @@ It also closes the gaps that would stop a second start after an interruption:
 Whisper's scripts run through bungkus_whisper.py, so both sides of every comparison use our normaliser.
 The `texts` stage copies our frozen corpus instead of downloading and drawing one.
 `texts.voices_per_sentence` lets each sentence be read by some of the voices only, so more voices need not cost more.
+`texts.extra_long` gives a voice that many of the longest sentences it does not read yet: the cheapest way to add hours after the filters.
 
 Two stages are ours:
   overfit  after align: can the model learn a handful of clips by heart? If not, the data is wrong and training would be wasted
@@ -348,13 +349,16 @@ class Penjalan(resep.Recipe):
 
     def bagian_suara(self, voice_id):
         """The training sentences one voice reads, plus every held-out one. With `texts.voices_per_sentence` below the number of
-        voices, each combination of voices takes its turn, over sentences sorted by length, so all voices get equal shares."""
+        voices, each combination of voices takes its turn, over sentences sorted by length, so all voices get equal shares.
+        `texts.extra_long` adds to these."""
         semua = self.jsonl(self.h / "texts" / "texts.jsonl")
         n = self.c["texts"].get("voices_per_sentence", len(self.voices))
         kelompok = list(itertools.combinations(self.voices, n))
         ditahan = {i for ids in json.loads((self.h / "texts" / "splits.json").read_text()).values() for i in ids}
         latih = sorted((b for b in semua if b["id"] not in ditahan), key=lambda b: (len(b["text"].split()), b["id"]))
         milik = {b["id"] for i, b in enumerate(latih) if voice_id in kelompok[i % len(kelompok)]} | ditahan
+        lain = sorted((b for b in latih if b["id"] not in milik), key=lambda b: (-len(b["text"]), b["id"]))
+        milik |= {b["id"] for b in lain[:self.c["texts"].get("extra_long", {}).get(voice_id, 0)]}
         return [b for b in semua if b["id"] in milik]
 
     def teacher_job(self, sentences, output, voice_id, gpu, name, extra=()):

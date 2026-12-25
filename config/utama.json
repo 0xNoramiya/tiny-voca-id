@@ -16,7 +16,12 @@
  "texts": {
   "corpus": "/workspace/tiny-voca-id/korpus/korpus.jsonl",
   "sha256": "a0c823df67dcc2dcfdda2d9f72376682cdaeb59603e5ac9ef1a09960e6896808",
-  "voices_per_sentence": 2
+  "voices_per_sentence": 2,
+  "extra_long": {
+   "PR1": 90,
+   "LK1": 90,
+   "AP1": 120
+  }
  },
  "teacher": {
   "kind": "voxcpm2",
