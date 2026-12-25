@@ -67,6 +67,17 @@ The recipe's Dockerfiles pin only the main packages. `runpod/env/*.lock` pins ev
 | `overfit` | `train` | Trains on 16 clips first and stops if the model cannot learn them by heart |
 | `sulit` | `listen` | Lets the teacher read the hard sentences too, scores both per category, and lists clips with missing or repeated words |
 
+## Settings we added
+
+| Setting | Does |
+|---|---|
+| `texts.voices_per_sentence` | Each training sentence is read by this many voices instead of all of them |
+| `texts.extra_long` | Gives a voice that many of the longest sentences it does not read yet. To add hours later, raise it, move `dataset` and `align` in `/state/id` aside, remove the markers from `render` to `align`, and run those stages again. Clips that exist are kept |
+| `dataset.match_voice_level` | One gain per voice, so that all voices are equally loud |
+| `train.overfit` | Clips, steps and the highest CER of the `overfit` stage |
+
+Count hours after trimming. Silence at both ends was 4.6% of our audio, and the alignment stage only shows the trimmed total at its very end.
+
 ## Measured on 2026-12-24
 
 One RTX PRO 4500 (32 GB) at $0.72 per hour in EU-RO-1, 50 sentences read by two voices, 600 training steps.
