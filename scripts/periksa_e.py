@@ -10,9 +10,10 @@ The stage `vokal` in runpod/penjalan.py does both. `--suara PR1` also reads the 
 
 `ukur` aligns every clip twice per written e, once with each vowel, with the phone recogniser that also times the phones. The
 difference of the two path scores is the evidence: the higher, the more the audio sounds like e.
-The recogniser is not neutral. After s or c it hears nearly every schwa as e. `laporan` therefore compares a vowel only with vowels after
-the same sound: 1 is what the lexicon's vowel usually gets there, -1 what the other vowel usually gets. It then lists the words that are
-heard the other way again and again (fix the lexicon), and the clips with a vowel at -1 or below (`--buang`, do not train on them).
+The recogniser is not neutral. After s or c it hears nearly every schwa as e, and it leans to e for some voices. `laporan` therefore
+compares a vowel only with the same voice's vowels after the same sound: 1 is what the lexicon's vowel usually gets there, -1 what the
+other vowel usually gets. It then lists the words that are heard the other way again and again (fix the lexicon), and the clips with a
+vowel at -1 or below (`--buang`, do not train on them).
 """
 import argparse
 import collections
@@ -88,11 +89,11 @@ def ukuran(semua, sedikit=30):
 
 def laporan(a):
     klip = [json.loads(b) for path in a.berkas for b in Path(path).read_text(encoding="utf-8").splitlines()]
-    acuan = ukuran([x for k in klip for x in k["e"]])
+    acuan = {s: ukuran([x for k in klip if k["suara"] == s for x in k["e"]]) for s in {k["suara"] for k in klip}}
     kumpul, buang = collections.defaultdict(list), {}
     for k in klip:
         for x in k["e"]:
-            e, schwa = acuan.get(x["kiri"], acuan[None])
+            e, schwa = acuan[k["suara"]].get(x["kiri"], acuan[k["suara"]][None])
             nilai = (2 * x["bukti"] - e - schwa) / (e - schwa) * (1 if x["leksikon"] == "e" else -1)
             kumpul[x["kata"], x["baca"], x["ke"], x["leksikon"], x["sumber"]].append((nilai, k["suara"]))
             if nilai <= a.batas:
