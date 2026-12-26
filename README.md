@@ -54,7 +54,7 @@ Pelatihannya memakan 32,5 jam di satu GPU sewaan, sekitar $24. Skrip dan konfigu
 
 ## Hasil pengukuran
 
-Diukur 26 Desember 2026. "Ringan" adalah versi `Suara(ringan=True)`, "guru" adalah VoxCPM2.
+Diukur 26 dan 27 Desember 2026. "Ringan" adalah versi `Suara(ringan=True)`, "guru" adalah VoxCPM2.
 
 | | Guru | Standar | Ringan |
 |---|---|---|---|
@@ -76,7 +76,7 @@ Belum diukur: penilaian penutur asli, kecepatan di ponsel, dan Safari. Kalau pun
 
 ### Perbandingan dengan mesin lain
 
-Diukur 26 Desember 2026 dengan 220 kalimat dan laptop yang sama untuk semua mesin. Yang menguji adalah kami sendiri, pembuat salah satu mesinnya. Skrip, versi, nilai mentah, dan selang kepercayaannya ada di [Indonesian Tiny TTS Benchmark](https://github.com/0xNoramiya/indonesian-tiny-tts-benchmark), supaya hasilnya bisa diulang.
+Diukur 26 dan 27 Desember 2026 dengan 220 kalimat dan laptop yang sama untuk semua mesin. Yang menguji adalah kami sendiri, pembuat salah satu mesinnya. Skrip, versi, nilai mentah, dan selang kepercayaannya ada di [Indonesian Tiny TTS Benchmark](https://github.com/0xNoramiya/indonesian-tiny-tts-benchmark), supaya hasilnya bisa diulang.
 
 | Mesin | Ukuran | Kata salah, kalimat sulit | Kata salah, kalimat berita | UTMOS | Beda fonem dari manusia | Kecepatan, 1 utas | Memori | Suara |
 |---|---|---|---|---|---|---|---|---|

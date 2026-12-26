@@ -54,7 +54,7 @@ Training took 32.5 hours on one rented GPU and cost about $24. The scripts and s
 
 ## Measurements
 
-Measured on 26 December 2026. "Light" is `Suara(ringan=True)`, "teacher" is VoxCPM2.
+Measured on 26 and 27 December 2026. "Light" is `Suara(ringan=True)`, "teacher" is VoxCPM2.
 
 | | Teacher | Standard | Light |
 |---|---|---|---|
@@ -76,7 +76,7 @@ Not measured: ratings by native speakers, speed on phones, and Safari. If you sp
 
 ### Comparison with other engines
 
-Measured on 26 December 2026 with the same 220 sentences and the same laptop for every engine. We ran the test ourselves, and we make one of the engines. The scripts, versions, raw scores and confidence intervals are in the [Indonesian Tiny TTS Benchmark](https://github.com/0xNoramiya/indonesian-tiny-tts-benchmark), so that anyone can repeat it.
+Measured on 26 and 27 December 2026 with the same 220 sentences and the same laptop for every engine. We ran the test ourselves, and we make one of the engines. The scripts, versions, raw scores and confidence intervals are in the [Indonesian Tiny TTS Benchmark](https://github.com/0xNoramiya/indonesian-tiny-tts-benchmark), so that anyone can repeat it.
 
 | Engine | Size | Words wrong, difficult | Words wrong, news | UTMOS | Phonemes unlike human | Speed, 1 thread | Memory | Voices |
 |---|---|---|---|---|---|---|---|---|
