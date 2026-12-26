@@ -68,9 +68,32 @@ Diukur 26 Desember 2026. "Ringan" adalah versi `Suara(ringan=True)`, "guru" adal
 
 Kalimat sulit berisi angka, uang, jam, singkatan, nama, dan campuran bahasa Inggris. Guru tidak diberi nilai di baris itu karena ia membaca tulisan mentah, sedangkan model kami menerima teks yang sudah diolah. Angka guru di dua baris pertama sedikit terlalu bagus, sebab klip ujinya sudah lolos saringan Whisper.
 
-Pada versi ringan, suara laki-laki terdengar lebih buruk menurut penilai otomatis (UTMOS 2,5, versi standar 3,4). Tiga suara lain hampir sama. UTMOS tidak dibuat untuk bahasa Indonesia, jadi angkanya hanya kami pakai untuk membandingkan dua versi ini.
+Pada versi ringan, suara laki-laki terdengar lebih buruk menurut penilai otomatis (UTMOS 2,5, versi standar 3,4). Tiga suara lain hampir sama. UTMOS tidak dibuat untuk bahasa Indonesia, jadi angkanya hanya perkiraan kasar.
 
 Belum diukur: penilaian penutur asli, kecepatan di ponsel, dan Safari. Kalau punya lima menit, [bantu kami menilai suaranya](https://kudaliar-tiny-voca-id.static.hf.space/dengar/). Tidak perlu daftar.
+
+### Perbandingan dengan mesin lain
+
+Diukur 26 Desember 2026 dengan 220 kalimat dan laptop yang sama untuk semua mesin. Yang menguji adalah kami sendiri, pembuat salah satu mesinnya. Skrip, versi, nilai mentah, dan selang kepercayaannya ada di [Indonesian Tiny TTS Benchmark](https://github.com/0xNoramiya/indonesian-tiny-tts-benchmark), supaya hasilnya bisa diulang.
+
+| Mesin | Ukuran | Kata salah, kalimat sulit | Kata salah, kalimat berita | UTMOS | Beda fonem dari manusia | Kecepatan, 1 utas | Memori | Suara |
+|---|---|---|---|---|---|---|---|---|
+| tiny-voca-id | 14,6 MB | 5,2% | 2,3% | 2,95 | 36% | 17 kali | 171 MB | 4 |
+| tiny-voca-id ringan | 9,8 MB | 5,1% | 2,3% | 2,79 | 35% | 33 kali | 142 MB | 4 |
+| [Tutur](https://huggingface.co/sansaks/tutur) | 8,0 MB | 94% | 88% | 1,26 | 65% | 39 kali | 86 MB | 1 |
+| [Piper](https://huggingface.co/rhasspy/piper-voices) `news_tts` | 63,2 MB | 8,7% | 3,3% | 2,57 | 36% | 8 kali | 558 MB | 1 |
+| [ArboTTS](https://github.com/ARBO-TEAM/arboTTS) Nano | 9,0 MB | 14,1% | 7,1% | 3,36 | 39% | 7 kali | 297 MB | 1 |
+| ArboTTS Nina v3 | 63,5 MB | 6,9% | 4,2% | 3,66 | 39% | 8 kali | 502 MB | 1 |
+| ArboTTS MCU | 1,6 MB | 24,1% | 15,4% | 1,42 | 50% | 5 kali | | 1 |
+
+- Kata salah adalah kata yang didengar lain oleh Whisper large-v3. Data latih kami disaring dengan Whisper, jadi kami mungkin sedikit diuntungkan. Kalau dibandingkan kalimat demi kalimat, selisih versi standar kami sekitar 2 poin dari Nina, dan pada kalimat berita 1 poin dari Piper.
+- UTMOS adalah tebakan mesin tentang kewajaran suara, dilatih dengan bahasa lain. Menurutnya Nina dan Nano lebih wajar daripada suara kami. Penilaian manusia belum diukur.
+- Beda fonem dihitung terhadap dua orang yang membaca kalimat yang sama. Dua orang itu sendiri berbeda sekitar 38%, jadi angka 35 sampai 39% tidak bisa diurutkan.
+- Tutur dijalankan sesuai petunjuknya. Tiga contoh suara di halaman modelnya mendapat UTMOS 1,26 sampai 1,30, dengan 58 sampai 92% kata salah.
+- ArboTTS MCU dibuat untuk mikrokontroler. Program aslinya tidak bisa dijalankan karena beberapa berkasnya tidak diterbitkan, jadi kami memakai kode C sanoTTS tanpa saringan dengungnya. Suara aslinya bisa lebih baik.
+- Memori termasuk Python dan pustakanya. Kecepatan dan memori diukur dengan cara yang sama untuk semua mesin, jadi sedikit berbeda dari tabel di atas.
+
+Kalimatnya dari [ARBO-TTS-Bench-ID](https://github.com/ARBO-TEAM/arbo-tts-bench-id) (120, banyak angka dan istilah Inggris) dan [FLEURS](https://huggingface.co/datasets/google/fleurs) (100, tanpa angka).
 
 ## Keterbatasan
 

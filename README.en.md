@@ -68,9 +68,32 @@ Measured on 26 December 2026. "Light" is `Suara(ringan=True)`, "teacher" is VoxC
 
 The difficult sentences hold numbers, money, times, abbreviations, names and mixed English. The teacher has no score in that row because it read the raw text, while our model got processed text. The teacher's numbers in the first two rows are slightly too good, since its test clips had already passed the Whisper filter.
 
-In the light version the man's voice sounds worse to an automatic judge (UTMOS 2.5, against 3.4 for the standard version). The other three voices are nearly equal. UTMOS was not made for Indonesian, so we use it only to compare these two versions.
+In the light version the man's voice sounds worse to an automatic judge (UTMOS 2.5, against 3.4 for the standard version). The other three voices are nearly equal. UTMOS was not made for Indonesian, so take its numbers as a rough guess.
 
 Not measured: ratings by native speakers, speed on phones, and Safari. If you speak Indonesian and have five minutes, [help us rate the voices](https://kudaliar-tiny-voca-id.static.hf.space/dengar/). No sign-up.
+
+### Comparison with other engines
+
+Measured on 26 December 2026 with the same 220 sentences and the same laptop for every engine. We ran the test ourselves, and we make one of the engines. The scripts, versions, raw scores and confidence intervals are in the [Indonesian Tiny TTS Benchmark](https://github.com/0xNoramiya/indonesian-tiny-tts-benchmark), so that anyone can repeat it.
+
+| Engine | Size | Words wrong, difficult | Words wrong, news | UTMOS | Phonemes unlike human | Speed, 1 thread | Memory | Voices |
+|---|---|---|---|---|---|---|---|---|
+| tiny-voca-id | 14.6 MB | 5.2% | 2.3% | 2.95 | 36% | 17 times | 171 MB | 4 |
+| tiny-voca-id light | 9.8 MB | 5.1% | 2.3% | 2.79 | 35% | 33 times | 142 MB | 4 |
+| [Tutur](https://huggingface.co/sansaks/tutur) | 8.0 MB | 94% | 88% | 1.26 | 65% | 39 times | 86 MB | 1 |
+| [Piper](https://huggingface.co/rhasspy/piper-voices) `news_tts` | 63.2 MB | 8.7% | 3.3% | 2.57 | 36% | 8 times | 558 MB | 1 |
+| [ArboTTS](https://github.com/ARBO-TEAM/arboTTS) Nano | 9.0 MB | 14.1% | 7.1% | 3.36 | 39% | 7 times | 297 MB | 1 |
+| ArboTTS Nina v3 | 63.5 MB | 6.9% | 4.2% | 3.66 | 39% | 8 times | 502 MB | 1 |
+| ArboTTS MCU | 1.6 MB | 24.1% | 15.4% | 1.42 | 50% | 5 times | | 1 |
+
+- Words wrong are words that Whisper large-v3 heard differently. Our training data was filtered with Whisper, so we may have a slight advantage. Compared sentence by sentence, our standard version is about 2 points ahead of Nina, and 1 point ahead of Piper on news sentences.
+- UTMOS is a machine's guess of how natural a voice sounds, trained on other languages. By that guess Nina and Nano sound more natural than our voices. Ratings by people are not measured yet.
+- Phonemes are compared with two people reading the same sentence. Those two differ from each other by about 38%, so values from 35 to 39% cannot be ranked.
+- Tutur was run as its instructions say. The three samples on its model page get a UTMOS of 1.26 to 1.30, with 58 to 92% of words wrong.
+- ArboTTS MCU is made for microcontrollers. Its own program cannot run because files it needs were not published, so we used the sanoTTS C code, without ArboTTS's hum filter. The real voice may sound better.
+- Memory includes Python and its libraries. Speed and memory were measured the same way for every engine, so they differ slightly from the table above.
+
+The sentences come from [ARBO-TTS-Bench-ID](https://github.com/ARBO-TEAM/arbo-tts-bench-id) (120, with many numbers and English terms) and [FLEURS](https://huggingface.co/datasets/google/fleurs) (100, without numbers).
 
 ## Limitations
 
