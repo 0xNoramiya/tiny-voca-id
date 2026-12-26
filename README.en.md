@@ -13,8 +13,6 @@ A small, open Indonesian voice. You write, and your laptop or browser reads it a
 
 **[Try it in the browser](https://kudaliar-tiny-voca-id.static.hf.space/)**
 
-This is a preview. Native speakers have not rated how natural it sounds yet. If you speak Indonesian and have five minutes, [help us rate it](https://kudaliar-tiny-voca-id.static.hf.space/dengar/). No sign-up.
-
 ## Quick start
 
 Needs Python 3.10 or newer.
@@ -72,7 +70,7 @@ The difficult sentences hold numbers, money, times, abbreviations, names and mix
 
 In the light version the man's voice sounds worse to an automatic judge (UTMOS 2.5, against 3.4 for the standard version). The other three voices are nearly equal. UTMOS was not made for Indonesian, so we use it only to compare these two versions.
 
-Not measured: ratings by native speakers, speed on phones, and Safari.
+Not measured: ratings by native speakers, speed on phones, and Safari. If you speak Indonesian and have five minutes, [help us rate the voices](https://kudaliar-tiny-voca-id.static.hf.space/dengar/). No sign-up.
 
 ## Limitations
 

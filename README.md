@@ -13,8 +13,6 @@ Suara Indonesia yang kecil dan terbuka. Kamu menulis, lalu laptop atau perambanm
 
 **[Coba di peramban](https://kudaliar-tiny-voca-id.static.hf.space/)**
 
-Ini masih pratinjau. Penutur asli belum menilai seberapa wajar suaranya. Kalau punya lima menit, [bantu kami menilai](https://kudaliar-tiny-voca-id.static.hf.space/dengar/). Tidak perlu daftar.
-
 ## Mulai
 
 Perlu Python 3.10 atau lebih baru.
@@ -72,7 +70,7 @@ Kalimat sulit berisi angka, uang, jam, singkatan, nama, dan campuran bahasa Ingg
 
 Pada versi ringan, suara laki-laki terdengar lebih buruk menurut penilai otomatis (UTMOS 2,5, versi standar 3,4). Tiga suara lain hampir sama. UTMOS tidak dibuat untuk bahasa Indonesia, jadi angkanya hanya kami pakai untuk membandingkan dua versi ini.
 
-Belum diukur: penilaian penutur asli, kecepatan di ponsel, dan Safari.
+Belum diukur: penilaian penutur asli, kecepatan di ponsel, dan Safari. Kalau punya lima menit, [bantu kami menilai suaranya](https://kudaliar-tiny-voca-id.static.hf.space/dengar/). Tidak perlu daftar.
 
 ## Keterbatasan
 
