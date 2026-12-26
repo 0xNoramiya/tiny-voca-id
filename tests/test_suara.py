@@ -22,7 +22,7 @@ def folder(tmp_path, monkeypatch):
 
     class Sesi:
         def __init__(self, path, *_, **__):
-            assert Path(path).name in ("model.onnx", "model-fp16.onnx")
+            assert Path(path).name in ("model.onnx", "model-q4.onnx", "model-fp16.onnx")
             self.path = Path(path)
 
         def run(self, _, masuk):
@@ -70,15 +70,15 @@ def test_unduhan_diperiksa(folder, tmp_path_factory, monkeypatch):
 def test_versi_ringan(folder, tmp_path_factory, monkeypatch):
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
     asal = tmp_path_factory.mktemp("rilis")
-    for nama, isi in (("", b"besar"), ("bawaan/", b"kecil")):
-        (asal / nama).mkdir(exist_ok=True)
-        (asal / nama / "model-fp16.onnx").write_bytes(isi)
-        (asal / nama / "model.json").write_bytes((folder[0] / "model.json").read_bytes())
+    for nama, isi in (("model-q4.onnx", b"standar"), ("bawaan/model-fp16.onnx", b"cepat")):
+        (asal / nama).parent.mkdir(exist_ok=True)
+        (asal / nama).write_bytes(isi)
+        (asal / nama).with_name("model.json").write_bytes((folder[0] / "model.json").read_bytes())
     monkeypatch.setattr(suara, "ASAL", asal.as_uri() + "/")
     monkeypatch.setattr(suara, "SIDIK", {str(p.relative_to(asal)): hashlib.sha256(p.read_bytes()).hexdigest() for p in asal.rglob("*.*")})
     ringan = suara.Suara(ringan=True).sesi.path
-    assert ringan.read_bytes() == b"kecil" and not (ringan.parents[1] / "model-fp16.onnx").exists()       # only what is asked for
-    assert suara.Suara().sesi.path.read_bytes() == b"besar"
+    assert ringan.read_bytes() == b"cepat" and not (ringan.parents[1] / "model-q4.onnx").exists()       # only what is asked for
+    assert suara.Suara().sesi.path.read_bytes() == b"standar"
 
 
 def test_tanpa_laporan_ke_luar():

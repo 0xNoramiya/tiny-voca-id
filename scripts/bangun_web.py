@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the browser demo into web/dist: plain files for any static host.
 
-    python scripts/bangun_web.py --model folder        (folder with model-fp16.onnx or model.onnx, and model.json)
+    python scripts/bangun_web.py --model folder        (folder with model.json and one of the names in MODEL)
     python -m http.server -d web/dist
 
 The page loads nothing from other sites. The ONNX runtime and the typeface come from npm at the versions below, checked by
@@ -20,6 +20,7 @@ from pathlib import Path
 
 AKAR = Path(__file__).resolve().parents[1]
 WEB, DIST, SIMPAN = AKAR / "web", AKAR / "web" / "dist", AKAR / "state" / "npm"
+MODEL = ("model-q4.onnx", "model-fp16.onnx", "model.onnx")       # the first one found is used
 PAKET = {
     "onnxruntime-web/-/onnxruntime-web-1.31.1.tgz": (
         "5GeH+bWQ+HxM10z7erGlsWqryrwMbSvm/1tkIsKTT48g0fI19VXVVC435t4t7VsPdSQeS7NmuZPXrQ73k82URw==",
@@ -61,12 +62,12 @@ def main():
         with tarfile.open(fileobj=io.BytesIO(ambil(nama, sidik))) as t:
             for asal, tujuan in berkas.items():
                 (DIST / tujuan).write_bytes(t.extractfile(f"package/{asal}").read())
-    model = next(a.model / n for n in ("model-fp16.onnx", "model.onnx") if (a.model / n).exists())
-    shutil.copyfile(model, DIST / "model.onnx")
+    model = next(a.model / n for n in MODEL if (a.model / n).exists())
+    shutil.copyfile(model, DIST / model.name)
     mesin = DIST / "ort" / "ort-wasm-simd-threaded.wasm"
     mesin.with_suffix(".wasm.gz").write_bytes(gzip.compress(mesin.read_bytes(), 9, mtime=0))      # not every host compresses it
     mesin.unlink()
-    besar = {n: (DIST / n).read_bytes() for n in ("model.onnx", "ort/ort-wasm-simd-threaded.wasm.gz")}
+    besar = {n: (DIST / n).read_bytes() for n in (model.name, "ort/ort-wasm-simd-threaded.wasm.gz")}
     simpanan = "besar-" + hashlib.sha256(b"".join(hashlib.sha256(x).digest() for x in besar.values())).hexdigest()[:12]
     isi_besar = json.dumps({"simpanan": simpanan, "berkas": {n: len(x) for n, x in besar.items()}})
     pekerja = (WEB / "pekerja.mjs").read_text(encoding="utf-8").replace("__BESAR__", isi_besar)
@@ -77,7 +78,7 @@ def main():
     semua = sorted(x for x in DIST.rglob("*") if x.is_file())
     versi = hashlib.sha256(b"".join(hashlib.sha256(x.read_bytes()).digest() for x in semua)).hexdigest()[:12]
     ringan = ["./"] + [str(x.relative_to(DIST)) for x in semua if x.stat().st_size < 1e6 and "LICENSE" not in x.name]
-    sw = (WEB / "sw.js").read_text(encoding="utf-8").replace("__VERSI__", versi).replace("__SIMPANAN__", simpanan).replace("__BERKAS__", json.dumps(ringan))
+    sw = (WEB / "sw.js").read_text(encoding="utf-8").replace("__VERSI__", versi).replace("__BERKAS__", json.dumps(ringan))
     (DIST / "sw.js").write_text(sw, encoding="utf-8")
     print(f"web/dist versi {versi}, {len(semua) + 1} berkas, model dan mesin {info['unduhan']} MB")
 

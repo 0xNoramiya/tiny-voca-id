@@ -9,7 +9,7 @@
 
 [Baca dalam bahasa Indonesia](README.md)
 
-A small, open Indonesian voice. You write, and your laptop or browser reads it aloud, without internet and without a graphics card. The model is 14.6 MB with 4.5 million parameters. It has four voices: a woman, a man, a girl and a boy. All of them are invented, and none copies a real person.
+A small, open Indonesian voice. You write, and your laptop or browser reads it aloud, without internet and without a graphics card. The model is 7.1 MB with 4.5 million parameters. It has four voices: a woman, a man, a girl and a boy. All of them are invented, and none copies a real person.
 
 **[Try it in the browser](https://kudaliar-tiny-voca-id.static.hf.space/)**
 
@@ -35,7 +35,7 @@ The first use downloads the model and checks its SHA-256. After that it needs no
 | Another voice | `oleh="laki-laki"` (man), `"anak perempuan"` (girl) or `"anak laki-laki"` (boy) |
 | Faster or slower speech | `kecepatan=1.2`, from 0.5 to 2 |
 | A numpy array instead of a file | `suara.ucap("Halo")` |
-| The smaller and faster model | `Suara(ringan=True)` |
+| The model that is twice as fast | `Suara(ringan=True)` |
 | Your own reading of a word | `suara.depan.ajari("Teteh", "tétéh")` |
 
 ONNX Runtime normally sends usage reports to Microsoft. This package turns them off, unless your program imports `onnxruntime` first. In that case, set `ORT_DISABLE_TELEMETRY=1` yourself.
@@ -61,12 +61,14 @@ Measured on 26 December 2026. "Light" is `Suara(ringan=True)`, "teacher" is VoxC
 | Characters Whisper heard wrong, 480 test clips | 0.27% | 0.28% | 0.29% |
 | Words Whisper heard wrong, same clips | 1.8% | 2.0% | 2.0% |
 | Characters wrong on difficult sentences, 800 clips | | 0.7% | 0.7% |
-| File size | | 14.6 MB | 9.8 MB |
-| Speed on a laptop (Ryzen 5 6600H) | | 33 times real time | 72 times |
+| File size | | 7.1 MB | 9.8 MB |
+| Speed on a laptop (Ryzen 5 6600H) | | 32 times real time | 72 times |
 | Speed in the browser, same laptop | | 5 times | 12 times |
 | Memory on the laptop | | 150 MB | 125 MB |
 
 The difficult sentences hold numbers, money, times, abbreviations, names and mixed English. The teacher has no score in that row because it read the raw text, while our model got processed text. The teacher's numbers in the first two rows are slightly too good, since its test clips had already passed the Whisper filter.
+
+The first three rows of the standard version were measured with a 16-bit file (14.6 MB). The download is now the same model with its weights stored in 4 and 8 bits. On 120 clips, Whisper misheard 1.4% of its words (1.3% with the 16-bit file), and the UTMOS was the same.
 
 In the light version the man's voice sounds worse to an automatic judge (UTMOS 2.5, against 3.4 for the standard version). The other three voices are nearly equal. UTMOS was not made for Indonesian, so take its numbers as a rough guess.
 
@@ -78,7 +80,7 @@ Measured on 26 December 2026 with the same 220 sentences and the same laptop for
 
 | Engine | Size | Words wrong, difficult | Words wrong, news | UTMOS | Phonemes unlike human | Speed, 1 thread | Memory | Voices |
 |---|---|---|---|---|---|---|---|---|
-| tiny-voca-id | 14.6 MB | 5.2% | 2.3% | 2.95 | 36% | 17 times | 171 MB | 4 |
+| tiny-voca-id | 7.1 MB | 5.0% | 2.4% | 2.95 | 36% | 17 times | 174 MB | 4 |
 | tiny-voca-id light | 9.8 MB | 5.1% | 2.3% | 2.79 | 35% | 33 times | 142 MB | 4 |
 | [Tutur](https://huggingface.co/sansaks/tutur) | 8.0 MB | 94% | 88% | 1.26 | 65% | 39 times | 86 MB | 1 |
 | [Piper](https://huggingface.co/rhasspy/piper-voices) `news_tts` | 63.2 MB | 8.7% | 3.3% | 2.57 | 36% | 8 times | 558 MB | 1 |
@@ -86,7 +88,7 @@ Measured on 26 December 2026 with the same 220 sentences and the same laptop for
 | ArboTTS Nina v3 | 63.5 MB | 6.9% | 4.2% | 3.66 | 39% | 8 times | 502 MB | 1 |
 | ArboTTS MCU | 1.6 MB | 24.1% | 15.4% | 1.42 | 50% | 5 times | | 1 |
 
-- Words wrong are words that Whisper large-v3 heard differently. Our training data was filtered with Whisper, so we may have a slight advantage. Compared sentence by sentence, our standard version is about 2 points ahead of Nina, and 1 point ahead of Piper on news sentences.
+- Words wrong are words that Whisper large-v3 heard differently. Our training data was filtered with Whisper, so we may have a slight advantage. Compared sentence by sentence, our standard version is about 2 points ahead of Nina. On news sentences, the gap to Piper is too small to be sure.
 - UTMOS is a machine's guess of how natural a voice sounds, trained on other languages. By that guess Nina and Nano sound more natural than our voices. Ratings by people are not measured yet.
 - Phonemes are compared with two people reading the same sentence. Those two differ from each other by about 38%, so values from 35 to 39% cannot be ranked.
 - Tutur was run as its instructions say. The three samples on its model page get a UTMOS of 1.26 to 1.30, with 58 to 92% of words wrong.

@@ -18,8 +18,8 @@ os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 SUARA = {"perempuan": "PR1", "laki-laki": "LK1", "anak perempuan": "AP1", "anak laki-laki": "AL1"}
 JEDA = 0.2           # seconds between two sentences
-ASAL = "https://huggingface.co/kudaliar/tiny-voca-id/resolve/0b1b4d34ebbaaa913c57a2aeb1bc006a2f69afbe/"
-SIDIK = {"model-fp16.onnx": "14bb6be433017345a961b0749f58c337767c833a96f328326aa7378bb58cc7f8",
+ASAL = "https://huggingface.co/kudaliar/tiny-voca-id/resolve/6cf1069244fd97dd78e4e69f6b0991835248dd9c/"
+SIDIK = {"model-q4.onnx": "0adc18ea140282ee4490c6a19ed5c5e56ccad48ada4654ce633802e7b66a8a23",
          "model.json": "dba087c59af54a86bf5aed0a93ed611e0570743c9db604cb44b3ee7de9437b11",
          "bawaan/model-fp16.onnx": "4613d63a4490e6319c980208db4af69639eb49dffe829f01472978c99dee2e31",
          "bawaan/model.json": "deb1debd62604d948a9a31b3a51b8da79acbde40e070b7c69fc89ab22fb1e5f7"}
@@ -45,7 +45,7 @@ def unduh(ringan=False):
 
 
 class Suara:
-    """All voices are invented. None of them copies a real person. `ringan` picks the smaller and faster model."""
+    """All voices are invented. None of them copies a real person. `ringan` picks the faster model."""
 
     def __init__(self, folder=None, utas=None, ringan=False):
         import onnxruntime as ort
@@ -54,7 +54,7 @@ class Suara:
         self.info = json.loads((folder / "model.json").read_text(encoding="utf-8"))
         pilihan = ort.SessionOptions()
         pilihan.intra_op_num_threads = utas or 0
-        berkas = next((folder / n for n in ("model.onnx", "model-fp16.onnx", "model-int8.onnx") if (folder / n).exists()), None)
+        berkas = next((folder / n for n in ("model.onnx", "model-q4.onnx", "model-fp16.onnx", "model-int8.onnx") if (folder / n).exists()), None)
         if berkas is None:
             raise FileNotFoundError(f"tidak ada model.onnx di {folder}")
         self.sesi = ort.InferenceSession(str(berkas), pilihan, providers=["CPUExecutionProvider"])

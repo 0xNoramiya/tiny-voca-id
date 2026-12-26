@@ -9,7 +9,7 @@
 
 [Read this in English](README.en.md)
 
-Suara Indonesia yang kecil dan terbuka. Kamu menulis, lalu laptop atau perambanmu membacakannya, tanpa internet dan tanpa kartu grafis. Modelnya 14,6 MB dengan 4,5 juta parameter. Ada empat suara: perempuan, laki-laki, anak perempuan, dan anak laki-laki. Semuanya rekaan, tidak ada orang asli yang ditiru.
+Suara Indonesia yang kecil dan terbuka. Kamu menulis, lalu laptop atau perambanmu membacakannya, tanpa internet dan tanpa kartu grafis. Modelnya 7,1 MB dengan 4,5 juta parameter. Ada empat suara: perempuan, laki-laki, anak perempuan, dan anak laki-laki. Semuanya rekaan, tidak ada orang asli yang ditiru.
 
 **[Coba di peramban](https://kudaliar-tiny-voca-id.static.hf.space/)**
 
@@ -35,7 +35,7 @@ Pemakaian pertama mengunduh model dan mencocokkan SHA-256-nya. Setelah itu inter
 | Suara lain | `oleh="laki-laki"`, `"anak perempuan"`, atau `"anak laki-laki"` |
 | Bicara lebih cepat atau lambat | `kecepatan=1.2`, dari 0.5 sampai 2 |
 | Larik numpy, bukan berkas | `suara.ucap("Halo")` |
-| Model yang lebih kecil dan lebih cepat | `Suara(ringan=True)` |
+| Model yang dua kali lebih cepat | `Suara(ringan=True)` |
 | Bacaanmu sendiri untuk satu kata | `suara.depan.ajari("Teteh", "tétéh")` |
 
 ONNX Runtime biasanya mengirim laporan penggunaan ke Microsoft. Paket ini mematikannya, kecuali kalau programmu mengimpor `onnxruntime` lebih dulu. Dalam hal itu, setel sendiri `ORT_DISABLE_TELEMETRY=1`.
@@ -61,12 +61,14 @@ Diukur 26 Desember 2026. "Ringan" adalah versi `Suara(ringan=True)`, "guru" adal
 | Huruf yang salah didengar Whisper, 480 klip uji | 0,27% | 0,28% | 0,29% |
 | Kata yang salah didengar Whisper, klip yang sama | 1,8% | 2,0% | 2,0% |
 | Huruf yang salah pada kalimat sulit, 800 klip | | 0,7% | 0,7% |
-| Ukuran berkas | | 14,6 MB | 9,8 MB |
-| Kecepatan di laptop (Ryzen 5 6600H) | | 33 kali waktu nyata | 72 kali |
+| Ukuran berkas | | 7,1 MB | 9,8 MB |
+| Kecepatan di laptop (Ryzen 5 6600H) | | 32 kali waktu nyata | 72 kali |
 | Kecepatan di peramban, laptop yang sama | | 5 kali | 12 kali |
 | Memori di laptop | | 150 MB | 125 MB |
 
 Kalimat sulit berisi angka, uang, jam, singkatan, nama, dan campuran bahasa Inggris. Guru tidak diberi nilai di baris itu karena ia membaca tulisan mentah, sedangkan model kami menerima teks yang sudah diolah. Angka guru di dua baris pertama sedikit terlalu bagus, sebab klip ujinya sudah lolos saringan Whisper.
+
+Tiga baris pertama versi standar diukur dengan berkas 16-bit (14,6 MB). Yang sekarang diunduh adalah model yang sama, dengan bobot yang disimpan dalam 4 dan 8 bit. Pada 120 klip, Whisper salah mendengar 1,4% katanya (berkas 16-bit 1,3%), dan nilai UTMOS-nya sama.
 
 Pada versi ringan, suara laki-laki terdengar lebih buruk menurut penilai otomatis (UTMOS 2,5, versi standar 3,4). Tiga suara lain hampir sama. UTMOS tidak dibuat untuk bahasa Indonesia, jadi angkanya hanya perkiraan kasar.
 
@@ -78,7 +80,7 @@ Diukur 26 Desember 2026 dengan 220 kalimat dan laptop yang sama untuk semua mesi
 
 | Mesin | Ukuran | Kata salah, kalimat sulit | Kata salah, kalimat berita | UTMOS | Beda fonem dari manusia | Kecepatan, 1 utas | Memori | Suara |
 |---|---|---|---|---|---|---|---|---|
-| tiny-voca-id | 14,6 MB | 5,2% | 2,3% | 2,95 | 36% | 17 kali | 171 MB | 4 |
+| tiny-voca-id | 7,1 MB | 5,0% | 2,4% | 2,95 | 36% | 17 kali | 174 MB | 4 |
 | tiny-voca-id ringan | 9,8 MB | 5,1% | 2,3% | 2,79 | 35% | 33 kali | 142 MB | 4 |
 | [Tutur](https://huggingface.co/sansaks/tutur) | 8,0 MB | 94% | 88% | 1,26 | 65% | 39 kali | 86 MB | 1 |
 | [Piper](https://huggingface.co/rhasspy/piper-voices) `news_tts` | 63,2 MB | 8,7% | 3,3% | 2,57 | 36% | 8 kali | 558 MB | 1 |
@@ -86,7 +88,7 @@ Diukur 26 Desember 2026 dengan 220 kalimat dan laptop yang sama untuk semua mesi
 | ArboTTS Nina v3 | 63,5 MB | 6,9% | 4,2% | 3,66 | 39% | 8 kali | 502 MB | 1 |
 | ArboTTS MCU | 1,6 MB | 24,1% | 15,4% | 1,42 | 50% | 5 kali | | 1 |
 
-- Kata salah adalah kata yang didengar lain oleh Whisper large-v3. Data latih kami disaring dengan Whisper, jadi kami mungkin sedikit diuntungkan. Kalau dibandingkan kalimat demi kalimat, selisih versi standar kami sekitar 2 poin dari Nina, dan pada kalimat berita 1 poin dari Piper.
+- Kata salah adalah kata yang didengar lain oleh Whisper large-v3. Data latih kami disaring dengan Whisper, jadi kami mungkin sedikit diuntungkan. Kalau dibandingkan kalimat demi kalimat, versi standar kami unggul sekitar 2 poin dari Nina. Pada kalimat berita, selisihnya dengan Piper terlalu kecil untuk dipastikan.
 - UTMOS adalah tebakan mesin tentang kewajaran suara, dilatih dengan bahasa lain. Menurutnya Nina dan Nano lebih wajar daripada suara kami. Penilaian manusia belum diukur.
 - Beda fonem dihitung terhadap dua orang yang membaca kalimat yang sama. Dua orang itu sendiri berbeda sekitar 38%, jadi angka 35 sampai 39% tidak bisa diurutkan.
 - Tutur dijalankan sesuai petunjuknya. Tiga contoh suara di halaman modelnya mendapat UTMOS 1,26 sampai 1,30, dengan 58 sampai 92% kata salah.
