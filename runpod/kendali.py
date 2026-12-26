@@ -88,8 +88,8 @@ def ssh(pod, perintah, **k):
 
 
 def kirim(pod):
-    """This repository without anything local: no state, no git history, no secrets."""
-    luar = ["*:Zone.Identifier", ".git", "state", ".env*", "__pycache__", ".pytest_cache", ".venv"]
+    """This repository without anything local: no state, no git history, no secrets, no packed releases."""
+    luar = ["*:Zone.Identifier", ".git", "state", "rilis", "web/dist", ".env*", "__pycache__", ".pytest_cache", ".venv"]
     perintah = ["rsync", "-a", "--no-owner", "--no-group", "--delete", *(f"--exclude={x}" for x in luar), "-e", shlex.join(ssh_dasar(pod)),
                 f"{REPO}/", f"root@{pod['ssh_host']}:/workspace/tiny-voca-id/"]
     for sisa in (2, 1, 0):

@@ -51,7 +51,7 @@
     "guru": "A friendly Indonesian schoolteacher, a woman in her thirties, patient and expressive, clear voice"
    },
    "reference": {
-    "audio": "/inputs/suara/PR1.wav",
+    "audio": "/workspace/tiny-voca-id/config/suara/PR1.wav",
     "text": "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar.",
     "candidate": "guru-s11-1",
     "seed": 11
@@ -69,7 +69,7 @@
     "narator": "An Indonesian male narrator, deep and clear voice, reading at a relaxed pace"
    },
    "reference": {
-    "audio": "/inputs/suara/LK1.wav",
+    "audio": "/workspace/tiny-voca-id/config/suara/LK1.wav",
     "text": "Setiap pagi warga desa berjalan bersama ke sawah sambil bercerita tentang keluarga mereka.",
     "candidate": "narator-s33-0",
     "seed": 33
@@ -87,7 +87,7 @@
     "cerita": "A lively eight-year-old Indonesian girl telling a story, bright child's voice, clear words"
    },
    "reference": {
-    "audio": "/inputs/suara/AP1.wav",
+    "audio": "/workspace/tiny-voca-id/config/suara/AP1.wav",
     "text": "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar.",
     "candidate": "cerita-s22-1",
     "seed": 22
@@ -105,7 +105,7 @@
     "ceria": "A cheerful eight-year-old Indonesian boy, high and clear child's voice, speaking naturally"
    },
    "reference": {
-    "audio": "/inputs/suara/AL1.wav",
+    "audio": "/workspace/tiny-voca-id/config/suara/AL1.wav",
     "text": "Kami menunggu hujan reda, lalu pulang lewat jembatan kayu di samping pasar.",
     "candidate": "ceria-s11-1",
     "seed": 11

@@ -1,5 +1,6 @@
 """The RunPod runner, without a GPU: each environment's `python` is a stand-in that records how it was called.
 Needs the pinned recipe: RESEP_DIR=/path/to/tiny-voca-any-language python -m pytest tests/test_penjalan.py"""
+import hashlib
 import json
 import os
 import signal
@@ -422,3 +423,13 @@ def test_export_dua_varian(pod):
     vokoder = {a[a.index("--output") + 1]: "--vocoder" in a for a in perintah if "tiny_voca.export" in a}
     assert vokoder == {"/state/id/runs/main/export/model.onnx": True, "/state/id/runs/main/export/bawaan/model.onnx": False}
     assert perintah[-1][-2:] == ["/state/id/runs/main/export", "/state/id/runs/main/export/bawaan"]
+
+
+def test_masukan_latihan_utama_ada_di_repo():
+    """Whoever clones this repository can start the full run: corpus and voice samples are here, unchanged."""
+    akar, awalan = Path(__file__).resolve().parents[1], "/workspace/tiny-voca-id/"
+    c = json.loads((akar / "config/utama.json").read_text())
+    korpus = akar / c["texts"]["corpus"].removeprefix(awalan)
+    assert hashlib.sha256(korpus.read_bytes()).hexdigest() == c["texts"]["sha256"]
+    for v in c["voices"]:
+        assert v["reference"]["audio"].startswith(awalan) and (akar / v["reference"]["audio"].removeprefix(awalan)).stat().st_size > 1e5
