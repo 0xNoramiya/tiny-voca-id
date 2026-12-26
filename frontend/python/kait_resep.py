@@ -1,6 +1,6 @@
-# --- hooks for the training recipe ------------------------------------------------------------------------------------
-# The recipe's `words(text, voice)` only sees pieces that tiny-voca already split at punctuation, which is too late for
-# "(021) 555-1234" or "08.15-09.00". So importing this file also puts our normaliser in front of tiny_voca's.
+# Hooks for tiny-voca's training code. Its `words(text, voice)` only sees pieces that tiny-voca already split at punctuation,
+# which is too late for "(021) 555-1234" or "08.15-09.00". So importing this file also puts our normaliser in front of
+# tiny_voca's.
 _NORMAL, _UCAP = Normal(DATA), Ucap(DATA)
 
 
@@ -13,7 +13,7 @@ def words(text, voice=None):
 
 
 def teacher_text(piece, voice=None):
-    """The piece is already normalised. Defining this makes the recipe store `read` for every sentence, not only for
+    """The piece is already normalised. Defining this makes the training code store `read` for every sentence, not only for
     those with digits, so the teacher also gets expanded abbreviations."""
     return piece
 

@@ -1,7 +1,6 @@
 """Normaliser: written Indonesian to the words a reader says.
 
-The same function serves teacher text, training tokens, Whisper scoring and inference. Every rule is a pattern
-from data (``frontend/data/aturan.json``) or a table from ``lexicon/``; ``frontend/js/normal.mjs`` is the same code
+Every rule is a pattern from data (``frontend/data/aturan.json``) or a table from ``lexicon/``; ``frontend/js/normal.mjs`` is the same code
 in JavaScript and must return the same string. Patterns use explicit ASCII classes, never \\b, \\w or \\d, because
 those differ between the two languages.
 """
@@ -31,7 +30,9 @@ class Normal:
         self.a = a = data["aturan"]
         self.satuan, self.gaul, self.akronim = data["satuan"], data["gaul"], data["akronim"]
         self.dikenal = data["dikenal"]
-        esc = lambda items: "|".join(re.sub(r"([.$/°])", r"\\\1", x) for x in sorted(items, key=lambda x: (-len(x), x)))
+
+        def esc(items):
+            return "|".join(re.sub(r"([.$/°])", r"\\\1", x) for x in sorted(items, key=lambda x: (-len(x), x)))
         self.u = "(?:" + esc(self.satuan) + ")"
         self.uang = "(?:" + esc(a["mata_uang"]) + ")"
         self.singkatan = []
@@ -44,7 +45,6 @@ class Normal:
             self.singkatan.append((re.compile("(?<![A-Za-z.])" + pola + ekor, 0 if peka else re.I), isi))
         self._cache = {}
 
-    # --- helpers -------------------------------------------------------------------------------------------------
     def p(self, pola, i=False):
         kunci = (pola, i)
         if kunci not in self._cache:
@@ -138,7 +138,6 @@ class Normal:
                 bagian[-2:] = [bagian[-2] + bagian[-1]]
         return ", ".join(self.digit(b) for b in bagian)
 
-    # --- stages --------------------------------------------------------------------------------------------------
     def pra(self, t):
         for a, b in _PECAHAN.items():
             t = re.sub("([0-9]) ?" + a, r"\1 " + b, t).replace(a, b)

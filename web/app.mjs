@@ -15,7 +15,6 @@ let putar = null;                 // the current playback
 let nomor = 0;
 let model = "belum";
 
-// ------------------------------------------------------------------------------------------------- the reading
 function susun() {
   const wadah = $("kata"), isi = [];
   bacaan = [];
@@ -72,7 +71,6 @@ $("kata").addEventListener("keydown", (e) => {        // one tab stop, arrow key
   semua[ke].focus();
 });
 
-// ------------------------------------------------------------------------------------------------- speaking
 function status(teks, salah = false) {
   $("status").textContent = teks;
   $("status").classList.toggle("salah", salah);
@@ -157,7 +155,6 @@ pekerja.onmessage = ({ data }) => {
   }
 };
 
-// ------------------------------------------------------------------------------------------------- the form
 let rekaman = null;
 $("formulir").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -186,7 +183,6 @@ $("simpan").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(tautan.href), 10000);
 });
 
-// ------------------------------------------------------------------------------------------------- correcting a word
 function tutup() {
   pilihan?.setAttribute("aria-expanded", "false");
   pilihan = null;
@@ -235,13 +231,11 @@ $("perbaiki").addEventListener("submit", (e) => {
   pilihan = $("kata").querySelectorAll("button")[urutan];
   pilihan.dataset.baca = asal;             // the report names the reading we ship, not the one just tried
   pilihan.setAttribute("aria-expanded", "true");
-  const satu = new Set([pilihan]);
   const [ids, tekanan] = token(kata, (p) => depan.kata(p), info.symbols);
-  ucapkan([{ ids, tekanan, awal: [1], tombol: [...satu] }]);
+  ucapkan([{ ids, tekanan, awal: [1], tombol: [pilihan] }]);
 });
 $("tutup").addEventListener("click", () => { const b = pilihan; tutup(); b.focus(); });
 
-// ------------------------------------------------------------------------------------------------- start
 const ada = info.voices.map((v) => SUARA.find(([id]) => id === v) || [v, v]);
 $("suara").innerHTML = ada.map(([id, nama], i) => `<label><input type="radio" name="suara" value="${id}"${i ? "" : " checked"}>${nama}</label>`).join("");
 susun();

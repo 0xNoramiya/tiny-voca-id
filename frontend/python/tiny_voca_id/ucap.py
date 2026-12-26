@@ -18,7 +18,6 @@ VOKAL_FONEM = frozenset(("a", "i", "u", "o", "e", "ə", "aɪ", "aʊ", "oɪ", "e�
 FONEM = tuple(sorted({*_SATU.values(), *_DUA.values(), *_DIFTONG.values()}))
 
 # prefix spelling, respelling, first letters allowed after it, letter that the prefix swallowed
-_NASAL = (("meng", "mêng"), ("peng", "pêng"))
 AWALAN = []
 for _m, _r in (("me", "mê"), ("pe", "pê")):
     AWALAN += [(_m + "nge", _r + "ngê", "bcdglpstrwh", ""), (_m + "ng", _r + "ng", "aiueoghkx", ""), (_m + "ng", _r + "ng", "aiueo", "k"),
@@ -57,7 +56,6 @@ class Ucap:
         self.tebakan = {x[:-1]: (i, x[-1]) for i, x in enumerate(data["tebakan"])}
         self._cache, self._ingat = {}, {}
 
-    # --- spelling to respelling ------------------------------------------------------------------------------------
     def _bersih(self, kata):
         """Lower case, only letters a-z, é, ê and apostrophe. è is an e as in 'enak'."""
         out = []
@@ -121,7 +119,7 @@ class Ucap:
         return hasil
 
     def _tebak(self, kata):
-        """(respelling, source) of a word whose root is unknown. Documented in docs/bunyi.md."""
+        """(respelling, source) of a word whose root is unknown. KONTRIBUSI.md says how often the guess is right."""
         depan = ""
         for tulis, baca in _LAZIM_AWALAN:
             sisa = kata[len(tulis):]
@@ -173,16 +171,13 @@ class Ucap:
         bacaan = sorted(self._imbuhan(polos), key=lambda x: (x[0], -x[1].count("ê"), x[1]))
         if bacaan:
             return bacaan[0][1], "imbuhan" if bacaan[0][0] else "leksikon"
-        # reduplication written as one word is not split; unknown root
         if "e" in polos:
             return self._tebak(polos)
         return self._ejaan(k), "aturan"
 
-    # --- respelling to phones --------------------------------------------------------------------------------------
     def fonem(self, baca, kata=""):
         """Respelling to [(phone, stress)]."""
-        out, i = [], 0
-        s = baca
+        out, i, s = [], 0, baca
         while i < len(s):
             c, dua = s[i], s[i:i + 2]
             berikut = s[i + 1] if i + 1 < len(s) else ""
@@ -202,7 +197,7 @@ class Ucap:
                 continue
             if c == "x":
                 out += ["k", "s"] if i else ["s"]
-            elif c == "n" and berikut in ("k", "K", "g") and berikut:
+            elif c == "n" and berikut in ("k", "K", "g"):
                 out.append("ŋ")
             elif c == "k" and i and s[i - 1] in VOKAL and (berikut == "" or (berikut == "+" and s[i + 2:i + 3] not in tuple(VOKAL))):
                 out.append("ʔ")

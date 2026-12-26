@@ -7,8 +7,6 @@ from .normal import Normal
 from .suara import Suara
 from .ucap import FONEM, VOKAL_FONEM, Ucap
 
-VERSI = "0.1.0"
-
 
 def muat(jalur=None):
     """The compiled data (rules plus lexicon) that ``scripts/bangun.py`` writes."""

@@ -86,7 +86,7 @@ def test_ajari():
 
 
 def test_tebakan_untuk_kata_baru():
-    """Hide a tenth of the lexicon at a time, learn from the rest, and guess the hidden words. docs/bunyi.md quotes the result."""
+    """Hide a tenth of the lexicon at a time, learn from the rest, and guess the hidden words. KONTRIBUSI.md quotes the result."""
     sys.path.insert(0, str(AKAR / "scripts"))
     from bangun import latih_tebakan
     isi = [(k, b) for k, b in F.data["leksikon"].items() if "e" in k and re.sub("[éê]", "e", b.replace("K", "k").replace(".", "").replace("'", "")) == k]

@@ -4,8 +4,8 @@
     python scripts/bangun.py            write the files below
     python scripts/bangun.py --periksa  only check that they are up to date
 
-``data.json`` belongs to the Python package and ``data.mjs`` to the browser. ``frontend_id.py`` is the single file the recipe loads (``frontend.module``). The recipe identifies a front end by the
-sha256 of that one file, so the lexicon must be inside it: a lexicon edit then changes the hash, as it should.
+``data.json`` belongs to the Python package and ``data.mjs`` to the browser. ``frontend_id.py`` holds everything in one file for
+tiny-voca's training code, which identifies a front end by the sha256 of that file. So the lexicon must be inside it.
 """
 import argparse
 import collections
@@ -32,13 +32,12 @@ def baris(nama, kolom):
         yield no, sel
 
 
-SALAH = []
-
-
-def periksa_baca(nama, no, kata, baca):
-    if not baca or not BACAAN.fullmatch(baca):
-        SALAH.append(f"lexicon/{nama}:{no}: cara baca {baca!r} untuk {kata!r} memuat huruf yang tidak dikenal. "
-                         "Setiap e harus ditulis é (enak) atau ê (besar).")
+def salah_baca(nama, no, kata, baca):
+    """The complaints about one reading: a list with one message, or an empty one."""
+    if BACAAN.fullmatch(baca):
+        return []
+    return [f"lexicon/{nama}:{no}: cara baca {baca!r} untuk {kata!r} memuat huruf yang tidak dikenal. "
+            "Setiap e harus ditulis é (enak) atau ê (besar)."]
 
 
 def latih_tebakan(leksikon, minimal=4):
@@ -71,10 +70,10 @@ def latih_tebakan(leksikon, minimal=4):
 
 def susun():
     aturan = json.loads((AKAR / "frontend" / "data" / "aturan.json").read_text(encoding="utf-8"))
-    leksikon, asal = {}, {}
+    leksikon, asal, salah = {}, {}, []
     for nama in ("kata.tsv", "serapan.tsv", "nama.tsv"):
         for no, (kata, baca) in baris(nama, (2, 2)):
-            periksa_baca(nama, no, kata, baca)
+            salah += salah_baca(nama, no, kata, baca)
             for kunci in {kata.lower(), re.sub("[^a-z]", "", kata.lower())}:
                 if " " in kata:
                     continue
@@ -85,7 +84,7 @@ def susun():
     homograf = {}
     for no, sel in baris("homograf.tsv", (5, 5)):
         kata, baca, kiri, kanan, _ = sel
-        periksa_baca("homograf.tsv", no, kata, baca)
+        salah += salah_baca("homograf.tsv", no, kata, baca)
         if kata in leksikon:
             raise SystemExit(f"lexicon/homograf.tsv:{no}: {kata!r} juga ada di {asal[kata]}; hapus salah satu")
         homograf.setdefault(kata, []).append([baca, kiri.split(), kanan.split()])
@@ -95,13 +94,12 @@ def susun():
     akronim = {}
     for no, (kata, cara) in baris("akronim.tsv", (2, 2)):
         if cara not in ("eja", "kata"):
-            periksa_baca("akronim.tsv", no, kata, cara)
+            salah += salah_baca("akronim.tsv", no, kata, cara)
         akronim[kata] = cara
-    if SALAH:
-        raise SystemExit("\n".join(SALAH))
+    if salah:
+        raise SystemExit("\n".join(salah))
     akar = sorted({x.strip() for x in (LEKSIKON / "akar.txt").read_text(encoding="utf-8").splitlines() if x.strip() and x[0] != "#"})
-    huruf_baca = {k: v.replace("e", "é") for k, v in aturan["huruf"].items()}
-    huruf_baca = {**{v: huruf_baca[k] for k, v in aturan["huruf"].items()}}
+    huruf_baca = {v: v.replace("e", "é") for v in aturan["huruf"].values()}
     return {"aturan": aturan, "leksikon": dict(sorted(leksikon.items())), "homograf": homograf, "akronim": akronim, "akar": akar,
             "huruf_baca": huruf_baca, "tebakan": latih_tebakan(leksikon),
             "satuan": {k: v for _, (k, v) in baris("satuan.tsv", (2, 2))}, "gaul": {k: v for _, (k, v) in baris("gaul.tsv", (2, 2))},
@@ -110,13 +108,12 @@ def susun():
 
 
 def modul_tunggal(data):
-    """One self-contained Python file: normal.py + ucap.py + data + the hooks the recipe calls."""
+    """One self-contained Python file: normal.py + ucap.py + data + the hooks for the training code."""
     normal = (PY / "normal.py").read_text(encoding="utf-8")
     ucap = (PY / "ucap.py").read_text(encoding="utf-8")
     kait = (AKAR / "frontend" / "python" / "kait_resep.py").read_text(encoding="utf-8")
     ucap = re.sub(r'^""".*?"""\n', "", ucap, count=1, flags=re.S)
-    return (normal + "\n\n# --- ucap.py " + "-" * 100 + "\n" + ucap + "\n\n# --- data " + "-" * 103 + "\nimport json\nDATA = json.loads("
-            + repr(json.dumps(data, ensure_ascii=False, sort_keys=True)) + ")\n\n" + kait)
+    return f"{normal}\n\n{ucap}\n\nimport json\nDATA = json.loads({json.dumps(data, ensure_ascii=False, sort_keys=True)!r})\n\n{kait}"
 
 
 def main():

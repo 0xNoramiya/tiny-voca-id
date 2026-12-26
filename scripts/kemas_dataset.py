@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack the accepted clips into Parquet files for Hugging Face: FLAC audio, both texts, phones, source and licence on every row.
 
-    python scripts/kemas_dataset.py --state /state/id --keluar rilis/dataset        (needs pyarrow and soundfile)
+    python scripts/kemas_dataset.py --state FOLDER --keluar rilis/dataset        (needs pyarrow and soundfile)
 
 Only clips that passed Whisper and the aligner go in, exactly the ones the model learned from or was tested on. Each file is written
 under another name and renamed, so a second start continues where the first one stopped.

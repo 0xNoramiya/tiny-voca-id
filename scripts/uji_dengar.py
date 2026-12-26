@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Blind listening test for native speakers: a static page, and the sums afterwards.
 
-    python scripts/uji_dengar.py buat --hasil state/hasil/runs/main/eval --keluar web/dist/dengar --kunci state/kunci.json
-    python scripts/uji_dengar.py hitung --kunci state/kunci.json hasil/*.txt
+    python scripts/uji_dengar.py buat --hasil eval --keluar web/dist/dengar --kunci kunci.json
+    python scripts/uji_dengar.py hitung --kunci kunci.json hasil/*.txt
 
 `buat` takes the held-out sentences of every voice in each system (teacher, model, baseline), gives all clips the same loudness and
 a random name, and writes the page. The key that says which clip came from which system stays with you. The page sends nothing:
