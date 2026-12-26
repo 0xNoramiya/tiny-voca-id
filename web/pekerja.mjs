@@ -3,28 +3,40 @@ import * as ort from "./ort/ort.wasm.min.mjs";
 
 ort.env.wasm.wasmPaths = new URL("./ort/", import.meta.url).href;
 ort.env.wasm.numThreads = 1;      // more threads need headers that simple static hosts do not send
+const BESAR = __BESAR__;           // {simpanan, berkas: {name: bytes}}, filled in by scripts/bangun_web.py
 let sesi;
 
-async function ambil(url, lapor) {
-  const jawaban = await fetch(url);
-  if (!jawaban.ok) throw new Error(`${url}: ${jawaban.status}`);
-  const total = Number(jawaban.headers.get("x-ukuran") || jawaban.headers.get("content-length")) || 0;
+// Kept here and not by sw.js: on a first visit this worker starts before the service worker, and some hosts forbid the normal cache.
+async function ambil(nama, tambah) {
+  const simpanan = await self.caches?.open(BESAR.simpanan).catch(() => null);
+  const ada = await simpanan?.match(nama);
+  if (ada) return ada.arrayBuffer();
+  const jawaban = await fetch(nama);
+  if (!jawaban.ok) throw new Error(`${nama}: ${jawaban.status}`);
   const pembaca = jawaban.body.getReader(), potongan = [];
-  let sudah = 0;
   for (;;) {
     const { done, value } = await pembaca.read();
     if (done) break;
     potongan.push(value);
-    sudah += value.length;
-    if (total) lapor(Math.min(1, sudah / total));
+    tambah(value.length);
   }
-  return new Uint8Array(await new Blob(potongan).arrayBuffer());
+  const isi = await new Blob(potongan).arrayBuffer();
+  if (isi.byteLength !== BESAR.berkas[nama]) throw new Error(`${nama}: unduhan terputus`);
+  await simpanan?.put(nama, new Response(isi)).catch(() => {});      // a full disk only costs the next visit
+  return isi;
+}
+
+async function siapkan() {
+  const total = Object.values(BESAR.berkas).reduce((a, b) => a + b);
+  let sudah = 0;
+  const tambah = (n) => postMessage({ jenis: "unduh", bagian: (sudah += n) / total });
+  const [mesin, model] = await Promise.all(["ort/ort-wasm-simd-threaded.wasm.gz", "model.onnx"].map((n) => ambil(n, tambah)));
+  ort.env.wasm.wasmBinary = await new Response(new Blob([mesin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ["wasm"] });
 }
 
 function muat() {
-  sesi ||= ambil("model.onnx", (bagian) => postMessage({ jenis: "unduh", bagian }))
-    .then((isi) => ort.InferenceSession.create(isi, { executionProviders: ["wasm"] }))
-    .catch((galat) => { sesi = undefined; throw galat; });
+  sesi ||= siapkan().catch((galat) => { sesi = undefined; throw galat; });
   return sesi;
 }
 

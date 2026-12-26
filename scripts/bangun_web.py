@@ -9,6 +9,7 @@ their sha512, and are served from the same folder as the page.
 """
 import argparse
 import base64
+import gzip
 import hashlib
 import io
 import json
@@ -50,7 +51,7 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / "ort").mkdir(parents=True)
-    for nama in ("index.html", "gaya.css", "app.mjs", "pekerja.mjs"):
+    for nama in ("index.html", "gaya.css", "app.mjs"):
         shutil.copyfile(WEB / nama, DIST / nama)
     shutil.copyfile(WEB / "onnxruntime.LICENSE", DIST / "ort" / "LICENSE")
     (DIST / "depan" / "dist").mkdir(parents=True)
@@ -62,14 +63,21 @@ def main():
                 (DIST / tujuan).write_bytes(t.extractfile(f"package/{asal}").read())
     model = next(a.model / n for n in ("model-fp16.onnx", "model.onnx") if (a.model / n).exists())
     shutil.copyfile(model, DIST / "model.onnx")
-    besar = sum((DIST / n).stat().st_size for n in ("model.onnx", "ort/ort-wasm-simd-threaded.wasm"))
+    mesin = DIST / "ort" / "ort-wasm-simd-threaded.wasm"
+    mesin.with_suffix(".wasm.gz").write_bytes(gzip.compress(mesin.read_bytes(), 9, mtime=0))      # not every host compresses it
+    mesin.unlink()
+    besar = {n: (DIST / n).read_bytes() for n in ("model.onnx", "ort/ort-wasm-simd-threaded.wasm.gz")}
+    simpanan = "besar-" + hashlib.sha256(b"".join(hashlib.sha256(x).digest() for x in besar.values())).hexdigest()[:12]
+    isi_besar = json.dumps({"simpanan": simpanan, "berkas": {n: len(x) for n, x in besar.items()}})
+    pekerja = (WEB / "pekerja.mjs").read_text(encoding="utf-8").replace("__BESAR__", isi_besar)
+    (DIST / "pekerja.mjs").write_text(pekerja, encoding="utf-8")
     info = json.loads((a.model / "model.json").read_text(encoding="utf-8"))
-    info = {k: info[k] for k in ("sample_rate", "hop", "voices", "symbols")} | {"unduhan": round(besar / 1e6)}
+    info = {k: info[k] for k in ("sample_rate", "hop", "voices", "symbols")} | {"unduhan": round(sum(map(len, besar.values())) / 1e6)}
     (DIST / "model.json").write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
     semua = sorted(x for x in DIST.rglob("*") if x.is_file())
     versi = hashlib.sha256(b"".join(hashlib.sha256(x.read_bytes()).digest() for x in semua)).hexdigest()[:12]
     ringan = ["./"] + [str(x.relative_to(DIST)) for x in semua if x.stat().st_size < 1e6 and "LICENSE" not in x.name]
-    sw = (WEB / "sw.js").read_text(encoding="utf-8").replace("__VERSI__", versi).replace("__BERKAS__", json.dumps(ringan))
+    sw = (WEB / "sw.js").read_text(encoding="utf-8").replace("__VERSI__", versi).replace("__SIMPANAN__", simpanan).replace("__BERKAS__", json.dumps(ringan))
     (DIST / "sw.js").write_text(sw, encoding="utf-8")
     print(f"web/dist versi {versi}, {len(semua) + 1} berkas, model dan mesin {info['unduhan']} MB")
 
