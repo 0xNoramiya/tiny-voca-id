@@ -1,14 +1,19 @@
+![Spanduk warung bertuliskan tiny-voca-id. Seekor lele berkata "lélé", seekor bebek berkata "bébék".](.github/banner.jpg)
+
 # tiny-voca-id
 
-Suara Indonesia yang kecil dan terbuka, untuk semua orang. [English](README.en.md)
+[![Tes](https://github.com/0xNoramiya/tiny-voca-id/actions/workflows/tes.yml/badge.svg)](https://github.com/0xNoramiya/tiny-voca-id/actions/workflows/tes.yml)
+[![Model](https://img.shields.io/badge/Hugging_Face-model-ffd023)](https://huggingface.co/kudaliar/tiny-voca-id)
+[![Dataset](https://img.shields.io/badge/Hugging_Face-dataset-ffd023)](https://huggingface.co/datasets/kudaliar/tiny-voca-id)
+[![Lisensi](https://img.shields.io/badge/lisensi-Apache--2.0-0a4bd1)](LICENSE)
 
-tiny-voca-id mengubah tulisan menjadi suara di perangkatmu sendiri, tanpa internet dan tanpa kartu grafis. Modelnya sekitar 4,5 juta parameter dengan empat suara: perempuan, laki-laki, anak perempuan, dan anak laki-laki. Semua suaranya rekaan, tidak meniru orang asli. Model, data latih, aturan pengucapan, dan cara melatihnya terbuka.
+[Read this in English](README.en.md)
 
-**Status: pratinjau.** Kewajaran suaranya belum dinilai penutur asli. [Ikut menilai](https://kudaliar-tiny-voca-id.static.hf.space/dengar/), sekitar lima menit, tanpa daftar.
+Suara Indonesia yang kecil dan terbuka. Kamu menulis, lalu laptop atau perambanmu membacakannya, tanpa internet dan tanpa kartu grafis. Modelnya 14,6 MB dengan 4,5 juta parameter. Ada empat suara: perempuan, laki-laki, anak perempuan, dan anak laki-laki. Semuanya rekaan, tidak ada orang asli yang ditiru.
 
-- [Coba di peramban](https://kudaliar-tiny-voca-id.static.hf.space/)
-- [Model](https://huggingface.co/kudaliar/tiny-voca-id)
-- [Dataset](https://huggingface.co/datasets/kudaliar/tiny-voca-id)
+**[Coba di peramban](https://kudaliar-tiny-voca-id.static.hf.space/)**
+
+Ini masih pratinjau. Penutur asli belum menilai seberapa wajar suaranya. Kalau punya lima menit, [bantu kami menilai](https://kudaliar-tiny-voca-id.static.hf.space/dengar/). Tidak perlu daftar.
 
 ## Mulai
 
@@ -20,70 +25,71 @@ pip install git+https://github.com/0xNoramiya/tiny-voca-id
 
 ```python
 from tiny_voca_id import Suara
+
 suara = Suara()
 suara.simpan("Selamat pagi, apa kabar?", "halo.wav", oleh="perempuan")
 ```
 
-Pemakaian pertama mengunduh model (14,6 MB) dan memeriksa sidik SHA-256-nya. Setelah itu tidak perlu internet. Paket ini juga mematikan laporan penggunaan yang dikirim ONNX Runtime ke Microsoft. Kalau programmu mengimpor `onnxruntime` lebih dulu, setel sendiri `ORT_DISABLE_TELEMETRY=1`. Pilihan `oleh`: `perempuan`, `laki-laki`, `anak perempuan`, `anak laki-laki`. `kecepatan=1.2` mempercepat. `suara.ucap(...)` memberi larik numpy. `Suara(ringan=True)` memakai versi yang lebih kecil dan lebih cepat.
+Pemakaian pertama mengunduh model dan mencocokkan SHA-256-nya. Setelah itu internet tidak diperlukan.
 
-## Ada kata yang salah baca?
+| Untuk | Tulis |
+|---|---|
+| Suara lain | `oleh="laki-laki"`, `"anak perempuan"`, atau `"anak laki-laki"` |
+| Bicara lebih cepat atau lambat | `kecepatan=1.2`, dari 0.5 sampai 2 |
+| Larik numpy, bukan berkas | `suara.ucap("Halo")` |
+| Model yang lebih kecil dan lebih cepat | `Suara(ringan=True)` |
+| Bacaanmu sendiri untuk satu kata | `suara.depan.ajari("Teteh", "tétéh")` |
 
-Pilih katanya di halaman demo, lalu tekan **Laporkan pengucapan**. Kalau mau memperbaiki sendiri, tambahkan satu baris di `lexicon/kata.tsv`. Lihat [KONTRIBUSI.md](KONTRIBUSI.md).
+ONNX Runtime biasanya mengirim laporan penggunaan ke Microsoft. Paket ini mematikannya, kecuali kalau programmu mengimpor `onnxruntime` lebih dulu. Dalam hal itu, setel sendiri `ORT_DISABLE_TELEMETRY=1`.
 
-Untuk pemakaianmu sendiri, cukup ajari langsung:
+## Kenapa ada lele dan bebek?
 
-```python
-suara.depan.ajari("Wereng", "wéréng")     # é seperti pada enak, ê seperti pada besar
-```
+*Pecel lele* ditulis dengan empat huruf e yang sama, padahal dibaca *pêcêl lélé*, dengan dua bunyi berbeda. Ejaan kita tidak membedakannya, jadi harus ada yang mencatat. Leksikon proyek ini berisi 3.946 bacaan, ditambah aturan yang mengubah `Rp12.500` menjadi "dua belas ribu lima ratus rupiah" dan `08.15` menjadi "delapan lewat lima belas".
 
-## Cara kerjanya
+Ada kata yang salah baca? Pilih katanya di halaman demo, lalu tekan **Laporkan pengucapan**. Memperbaikinya cukup satu baris di `lexicon/kata.tsv`, dan modelnya tidak perlu dilatih ulang. Caranya ada di [KONTRIBUSI.md](KONTRIBUSI.md).
 
-1. **Pengolah teks** mengubah `Rp12.500` menjadi "dua belas ribu lima ratus rupiah", lalu setiap kata menjadi bunyi. Aturannya berupa berkas data yang sama untuk Python dan JavaScript. Lihat [docs/bunyi.md](docs/bunyi.md).
-2. **Model** mengubah deretan bunyi menjadi panjang tiap bunyi, nada, lalu suara 24 kHz. Arsitekturnya [tiny-voca](https://github.com/n4ze3m/tiny-voca), dilatih dari nol.
-3. **Data latih** dibuat komputer: 19.463 klip (17,3 jam) yang dibacakan model guru VoxCPM2 dengan suara rekaan, lalu disaring dengan Whisper dan penyelaras fonem.
+## Model dan data latih
 
-Melatih ulang di RunPod memakan sekitar $24. Langkahnya ada di [docs/runpod.md](docs/runpod.md).
+Arsitekturnya [tiny-voca](https://github.com/n4ze3m/tiny-voca), dilatih dari nol dengan 19.463 klip (17,3 jam). Semua klip itu buatan komputer: VoxCPM2 membacakan kalimatnya, lalu Whisper dan penyelaras fonem membuang yang keliru.
+
+Pelatihannya memakan 32,5 jam di satu GPU sewaan, sekitar $24. Skrip dan konfigurasinya tersimpan di [riwayat repositori ini](https://github.com/0xNoramiya/tiny-voca-id/tree/9a87a229115ce13e796abe49d5ce7091a849cda4/runpod).
 
 ## Hasil pengukuran
 
-Diukur 26 Desember 2026. "Vokoder" adalah versi standar, "bawaan" versi ringan yang memakai pembangkit suara asli tiny-voca.
+Diukur 26 Desember 2026. "Ringan" adalah versi `Suara(ringan=True)`, "guru" adalah VoxCPM2.
 
-| | Guru | Vokoder | Bawaan |
+| | Guru | Standar | Ringan |
 |---|---|---|---|
 | Huruf yang salah didengar Whisper, 480 klip uji | 0,27% | 0,28% | 0,29% |
 | Kata yang salah didengar Whisper, klip yang sama | 1,8% | 2,0% | 2,0% |
-| Huruf yang salah pada kalimat sulit, 800 klip | lihat catatan | 0,7% | 0,7% |
-| Ukuran berkas 16 bit | | 14,6 MB | 9,8 MB |
+| Huruf yang salah pada kalimat sulit, 800 klip | | 0,7% | 0,7% |
+| Ukuran berkas | | 14,6 MB | 9,8 MB |
 | Kecepatan di laptop (Ryzen 5 6600H) | | 33 kali waktu nyata | 72 kali |
 | Kecepatan di peramban, laptop yang sama | | 5 kali | 12 kali |
 | Memori di laptop | | 150 MB | 125 MB |
 
-Kalimat sulit berisi angka, uang, jam, singkatan, nama, kata dengan e, dan campuran bahasa Inggris. Guru membaca tulisan mentahnya, sedangkan model kami menerima teks yang sudah diolah, jadi nilai guru (6,9%) tidak sebanding. Klip uji guru juga sudah lolos saringan Whisper, sehingga angkanya sedikit terlalu bagus.
+Kalimat sulit berisi angka, uang, jam, singkatan, nama, dan campuran bahasa Inggris. Guru tidak diberi nilai di baris itu karena ia membaca tulisan mentah, sedangkan model kami menerima teks yang sudah diolah. Angka guru di dua baris pertama sedikit terlalu bagus, sebab klip ujinya sudah lolos saringan Whisper.
 
-Versi bawaan lebih kecil dan lebih cepat, tetapi suara laki-lakinya mendapat nilai otomatis yang jauh lebih rendah (UTMOS 2,5 berbanding 3,4). Untuk tiga suara lain, keduanya hampir sama. UTMOS tidak dibuat untuk bahasa Indonesia, jadi kami memakainya hanya untuk membandingkan versi sendiri.
+Pada versi ringan, suara laki-laki terdengar lebih buruk menurut penilai otomatis (UTMOS 2,5, versi standar 3,4). Tiga suara lain hampir sama. UTMOS tidak dibuat untuk bahasa Indonesia, jadi angkanya hanya kami pakai untuk membandingkan dua versi ini.
 
-Berkas int8 (9,2 MB) juga tersedia. Satu pendengar tidak mendengar bedanya pada 8 kalimat, tetapi versi bawaan hampir sama kecilnya dan lebih cepat.
-
-**Belum diukur:** penilaian kewajaran oleh penutur asli, kecepatan di ponsel, dan Safari. Satu pendengar, pemilik proyek ini, membandingkan 30 kalimat tanpa tahu mana yang guru, dan tidak mendengar perbedaan yang jelas.
+Belum diukur: penilaian penutur asli, kecepatan di ponsel, dan Safari.
 
 ## Keterbatasan
 
-- Kata yang tidak ada di leksikon ditebak. Dari 3.023 kata yang sengaja disembunyikan, 76% terbaca benar seluruhnya. Nama orang, nama tempat, dan kata asing paling sering keliru.
-- Bunyi e (é atau ê) pada 500 kata tersering sudah diperiksa satu penutur. Bacaan kata lain sebagian besar ditulis dengan bantuan AI, lalu dicocokkan dengan audio guru.
-- Homograf seperti *apel* ditebak dari tiga kata di sekitarnya, jadi bisa keliru.
-- Logat dan irama mengikuti model guru. Belum ada logat daerah, dan emosi tidak bisa diatur.
-- Nada suara anak laki-laki sedikit lebih tinggi daripada anak perempuan.
+- Kata yang tidak ada di leksikon ditebak. Dari 3.023 kata yang sengaja disembunyikan, 76% terbaca benar. Nama orang, nama tempat, dan kata asing paling sering keliru.
+- Baru satu penutur yang memeriksa bunyi e, itu pun hanya pada 500 kata tersering. Bacaan lain sebagian besar ditulis dengan bantuan AI, lalu dicocokkan dengan audio guru.
+- *Apel* bisa berarti buah atau upacara. Program menebak dari tiga kata di sekitarnya dan kadang salah.
+- Logat dan iramanya mengikuti model guru. Logat daerah belum ada, emosi tidak bisa diatur.
+- Suara anak laki-laki sedikit lebih tinggi daripada suara anak perempuan.
 
 ## Pakai dengan bertanggung jawab
 
-- Sebutkan bahwa suaranya buatan komputer saat kamu membagikannya.
-- Jangan jadikan satu-satunya cara menyampaikan dosis obat atau petunjuk darurat. Angka dan nama obat bisa salah baca.
-- Jangan pakai untuk menipu atau berpura-pura menjadi orang lain.
+Sebutkan bahwa suaranya buatan komputer saat kamu membagikannya. Jangan memakainya untuk menipu atau berpura-pura menjadi orang lain. Jangan pula menjadikannya satu-satunya cara menyampaikan dosis obat atau petunjuk darurat, karena angka dan nama obat bisa salah baca.
 
 ## Terima kasih
 
-Proyek ini berdiri di atas [tiny-voca](https://github.com/n4ze3m/tiny-voca) karya Muhammed Nazeem (arsitektur), [tiny-voca-any-language](https://github.com/go-wombat/tiny-voca-any-language) dari go-wombat (resep), [tiny-voca-it](https://github.com/carbogninalberto/tiny-voca-it) karya carbogninalberto (mesin pelatihan), [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) dari OpenBMB (suara guru), [Vocos](https://github.com/gemelo-ai/vocos), Whisper, serta para penyumbang kalimat di [Common Voice](https://commonvoice.mozilla.org/id) dan [Tatoeba](https://tatoeba.org). Daftar lengkap ada di [docs/licences.md](docs/licences.md).
+Proyek ini berdiri di atas [tiny-voca](https://github.com/n4ze3m/tiny-voca) karya Muhammed Nazeem, [resep pelatihan](https://github.com/go-wombat/tiny-voca-any-language) dari go-wombat, [mesin multibahasa](https://github.com/carbogninalberto/tiny-voca-it) karya carbogninalberto, dan [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) dari OpenBMB. Kalimatnya disumbangkan orang-orang di [Common Voice](https://commonvoice.mozilla.org/id) dan [Tatoeba](https://tatoeba.org). Daftar lengkapnya ada di [NOTICE](NOTICE).
 
 ## Lisensi
 
-Kode, leksikon, dan bobot model: Apache-2.0. Dataset: CC BY 4.0, dan teks setiap baris mengikuti lisensi sumbernya (CC0, CC BY 2.0 FR, atau CC BY 4.0).
+Kode, leksikon, dan bobot model memakai Apache-2.0. Dataset memakai CC BY 4.0, dan teks setiap barisnya mengikuti lisensi sumbernya.
