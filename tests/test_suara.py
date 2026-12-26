@@ -70,7 +70,7 @@ def test_unduhan_diperiksa(folder, tmp_path_factory, monkeypatch):
 def test_versi_ringan(folder, tmp_path_factory, monkeypatch):
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
     asal = tmp_path_factory.mktemp("rilis")
-    for nama, isi in (("model-q4.onnx", b"standar"), ("bawaan/model-fp16.onnx", b"cepat")):
+    for nama, isi in (("model-q4.onnx", b"standar"), ("bawaan/model-q4.onnx", b"cepat")):
         (asal / nama).parent.mkdir(exist_ok=True)
         (asal / nama).write_bytes(isi)
         (asal / nama).with_name("model.json").write_bytes((folder[0] / "model.json").read_bytes())

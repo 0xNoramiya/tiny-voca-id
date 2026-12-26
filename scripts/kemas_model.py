@@ -16,7 +16,7 @@ from pathlib import Path
 AKAR = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/0xNoramiya/tiny-voca-id"
 BERKAS = ("model.onnx", "model-q4.onnx", "model-fp16.onnx", "model-int8.onnx", "model.json", "voice.pt", "vocoder.pt", "profile.json",
-          "bawaan/model.onnx", "bawaan/model-fp16.onnx", "bawaan/model.json")
+          "bawaan/model.onnx", "bawaan/model-q4.onnx", "bawaan/model-fp16.onnx", "bawaan/model.json")
 KEPALA = """---
 language: [id]
 license: apache-2.0
@@ -51,7 +51,7 @@ def main():
     (a.keluar / "SHA256SUMS").write_text("".join(f"{s}  {n}\n" for n, s in sidik.items()), encoding="utf-8")
     for nama in sidik:
         print(f"{(a.keluar / nama).stat().st_size / 1e6:8.1f} MB  {nama}")
-    print("SIDIK = " + json.dumps({n: sidik[n] for n in ("model-q4.onnx", "model.json", "bawaan/model-fp16.onnx", "bawaan/model.json")}))
+    print("SIDIK = " + json.dumps({n: sidik[n] for n in ("model-q4.onnx", "model.json", "bawaan/model-q4.onnx", "bawaan/model.json")}))
 
 
 if __name__ == "__main__":

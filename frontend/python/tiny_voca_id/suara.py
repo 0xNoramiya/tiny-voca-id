@@ -18,10 +18,10 @@ os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 SUARA = {"perempuan": "PR1", "laki-laki": "LK1", "anak perempuan": "AP1", "anak laki-laki": "AL1"}
 JEDA = 0.2           # seconds between two sentences
-ASAL = "https://huggingface.co/kudaliar/tiny-voca-id/resolve/6cf1069244fd97dd78e4e69f6b0991835248dd9c/"
+ASAL = "https://huggingface.co/kudaliar/tiny-voca-id/resolve/1e22763865674bda5b87664d4ee5357e32031821/"
 SIDIK = {"model-q4.onnx": "0adc18ea140282ee4490c6a19ed5c5e56ccad48ada4654ce633802e7b66a8a23",
          "model.json": "dba087c59af54a86bf5aed0a93ed611e0570743c9db604cb44b3ee7de9437b11",
-         "bawaan/model-fp16.onnx": "4613d63a4490e6319c980208db4af69639eb49dffe829f01472978c99dee2e31",
+         "bawaan/model-q4.onnx": "d187a7477a3ec46515ec22ec0f63df1de2227b2e3331415cd68dd250d0706783",
          "bawaan/model.json": "deb1debd62604d948a9a31b3a51b8da79acbde40e070b7c69fc89ab22fb1e5f7"}
 
 
@@ -45,7 +45,7 @@ def unduh(ringan=False):
 
 
 class Suara:
-    """All voices are invented. None of them copies a real person. `ringan` picks the faster model."""
+    """All voices are invented. None of them copies a real person. `ringan` picks the smaller, faster model."""
 
     def __init__(self, folder=None, utas=None, ringan=False):
         import onnxruntime as ort
