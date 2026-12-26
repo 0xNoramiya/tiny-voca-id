@@ -44,7 +44,7 @@ def main():
     for nama in ("LICENSE", "NOTICE"):
         shutil.copyfile(AKAR / nama, a.keluar / nama)
     shutil.copyfile(AKAR / "frontend" / "dist" / "frontend_id.py", a.keluar / "frontend_id.py")
-    kartu = re.sub(r"(!?)\[([^\]]*)\]\((?!https?://|#)([^)]+)\)", lambda m: f"{m[1]}[{m[2]}]({REPO}/{'raw' if m[1] else 'blob'}/main/{m[3]})",
+    kartu = re.sub(r"(!\[[^\]]*)?\]\((?!https?://|#)([^)]+)\)", lambda m: f"{m[1] or ''}]({REPO}/{'raw' if m[1] else 'blob'}/main/{m[2]})",
                    (AKAR / "README.md").read_text(encoding="utf-8"))
     (a.keluar / "README.md").write_text(KEPALA.format(dataset=f"datasets: [{a.dataset}]\n" if a.dataset else "") + kartu, encoding="utf-8")
     sidik = {str(x.relative_to(a.keluar)): hashlib.sha256(x.read_bytes()).hexdigest() for x in sorted(a.keluar.rglob("*")) if x.is_file()}
