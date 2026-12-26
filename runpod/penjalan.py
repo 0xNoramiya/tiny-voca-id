@@ -18,6 +18,7 @@ It also closes the gaps that would stop a second start after an interruption:
   * jobs die with this process, and a lock keeps two runs of the same project apart.
 
 Whisper's scripts run through bungkus_whisper.py, so both sides of every comparison use our normaliser.
+The quality scores run through bungkus_mutu.py, several groups at once with a thread limit.
 The `texts` stage copies our frozen corpus instead of downloading and drawing one.
 `texts.voices_per_sentence` lets each sentence be read by some of the voices only, so more voices need not cost more.
 `texts.extra_long` gives a voice that many of the longest sentences it does not read yet: the cheapest way to add hours after the filters.
@@ -238,6 +239,8 @@ class Penjalan(resep.Recipe):
         command = [str(x) for x in command]
         if service == "whisper":
             return ["python", str(SINI / "bungkus_whisper.py"), *command[1:]]
+        if SKRIP + "quality.py" in command:
+            return ["python", str(SINI / "bungkus_mutu.py"), *command[1:]]
         if any(x == "tiny_voca.train_vocoder" or x.endswith("train_vocoder_smooth.py") for x in command):
             bendera = None
             for i, x in enumerate(command):

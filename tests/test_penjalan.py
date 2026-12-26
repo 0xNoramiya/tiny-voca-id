@@ -132,7 +132,7 @@ def test_lingkungan_tiap_layanan(pod):
     p.run("engine", ["python", "b"], gpu="0")
     p.run("teacher", ["python", "c"], gpu="0")
     p.run("whisper", ["python", "/opt/recipe/scripts/whisper_check.py", "--root", "r"], gpu="0")
-    p.run("quality", ["python", "d"])
+    p.run("quality", ["python", "/opt/recipe/scripts/quality.py", "--out", "q"])
     e0, e1, g, w, q = pod.panggilan()
     assert e0["env"]["TV_PROFILE"] is None and e0["env"]["CUDA_VISIBLE_DEVICES"] == ""
     assert e1["env"]["TV_PROFILE"] == "/state/id/profile.json" and e1["env"]["CUDA_VISIBLE_DEVICES"] == "0"
@@ -140,6 +140,7 @@ def test_lingkungan_tiap_layanan(pod):
         "/opt/hf", "/opt/voxcpm/hf", "/state/shared/hf", "/opt/quality/hf")
     assert w["env"]["PATH"].split(":")[0].endswith("env/teacher/bin") and w["env"]["TVID_FRONTEND"] == "/inputs/frontend_id.py"
     assert w["argv"][0].endswith("bungkus_whisper.py") and w["argv"][1:] == ["/opt/recipe/scripts/whisper_check.py", "--root", "r"]
+    assert q["argv"][0].endswith("bungkus_mutu.py") and q["argv"][1:] == ["/opt/recipe/scripts/quality.py", "--out", "q"]
 
 
 def test_model_di_disk_pod_dipakai(pod):

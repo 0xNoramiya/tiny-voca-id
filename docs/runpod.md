@@ -53,6 +53,7 @@ The recipe's Dockerfiles pin only the main packages. `runpod/env/*.lock` pins ev
 | Jobs could outlive the runner and write twice | They stop with it, and a lock allows one runner per project |
 | `texts` drops sentences with digits and draws its own test set | Our stage copies the frozen corpus and checks its sha256 |
 | Whisper is scored with num2words | `runpod/bungkus_whisper.py` uses our normaliser on both sides |
+| `quality.py` scores one clip at a time and starts a thread for every core of the host | `runpod/bungkus_mutu.py` runs several groups at once, two threads each |
 | `neural_vocoder` has three different defaults | The runner refuses a config that does not set it |
 | The number of teacher processes follows GPU memory only. Four of them loading at once used up a Pod with 30 GB of RAM and the kernel killed them | They load one after another, and RAM limits how many there are |
 | The vocoder opens 32 to 54 small files per step, which the network volume reads slowly | The files are copied to the Pod disk first |
