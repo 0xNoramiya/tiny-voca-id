@@ -40,7 +40,7 @@ legend { font-weight: 700; }
       <li>Pakai earphone kalau ada, di tempat yang tenang.</li>
       <li>Tidak ada jawaban benar atau salah. Ikuti telingamu.</li>
     </ul>
-    <p>Halaman ini tidak meminta nama dan tidak mengirim apa pun. Di akhir kamu menyalin satu baris teks, lalu mengirimkannya sendiri kepada orang yang mengundangmu.</p>
+    <p>Halaman ini tidak meminta nama atau akun. Di akhir, tekan Kirim. Yang kami terima hanya nilaimu, waktu kirim, dan daerah asalmu kalau kamu isi. Pengirimannya lewat Google Formulir.</p>
     <div class="aksi"><button type="button" class="utama" id="mulai">Mulai</button></div>
   </section>
 
@@ -63,14 +63,17 @@ legend { font-weight: 700; }
     <h1 tabindex="-1" id="terima">Terima kasih!</h1>
     <label for="daerah"><b>Daerah asal atau bahasa daerahmu</b> (boleh dikosongkan)</label>
     <input id="daerah" autocomplete="off" maxlength="40">
-    <p>Salin baris ini, lalu kirim kepada orang yang mengundangmu.</p>
-    <p id="hasil"></p>
-    <div class="aksi"><button type="button" class="utama" id="salin">Salin hasil</button></div>
-    <p id="tersalin" role="status"></p>
+    <button type="button" class="utama" id="kirim">Kirim</button>
+    <p id="terkirim" role="status"></p>
+    <div id="cadangan" hidden>
+      <p id="hasil"></p>
+      <div class="aksi"><button type="button" id="salin">Salin hasil</button></div>
+      <p id="tersalin" role="status"></p>
+    </div>
   </section>
 </main>
 <script>
-const paket = __PAKET__, $ = (id) => document.getElementById(id);
+const paket = __PAKET__, formulir = __FORMULIR__, $ = (id) => document.getElementById(id);
 const acak = (isi) => { for (let i = isi.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [isi[i], isi[j]] = [isi[j], isi[i]]; } return isi; };
 // Each listener hears every sentence once. The turn decides which system speaks it, so that all systems get equal shares.
 let simpanan = null;
@@ -94,7 +97,7 @@ function tampil() {
   const selesai = simpanan.di >= simpanan.urut.length;
   $("soal").hidden = selesai;
   $("akhir").hidden = !selesai;
-  if (selesai) { tulis(); return $("terima").focus(); }
+  if (selesai) { tulis(); if (simpanan.terkirim) terkirim(); return $("terima").focus(); }
   const k = simpanan.urut[simpanan.di], lama = simpanan.jawab[k] || "";
   suara.src = `klip/${k}.wav`;
   terdengar = !!lama;
@@ -111,6 +114,12 @@ function tampil() {
 function putar() { suara.currentTime = 0; suara.play().then(() => { terdengar = true; }, () => { $("pesan").textContent = "Suara gagal dimuat. Periksa internetmu, lalu tekan Putar lagi."; }); }
 const tulis = () => { $("hasil").textContent = `TVID1;${$("daerah").value.trim().replace(/[\s;,:]+/g, "-")};${simpanan.urut.map((k) => `${k}:${simpanan.jawab[k]}`).join(",")}`; };
 
+function terkirim() {
+  $("kirim").hidden = $("cadangan").hidden = true;
+  $("daerah").disabled = true;
+  $("terkirim").textContent = "Terkirim. Kamu boleh menutup halaman ini.";
+}
+
 $("mulai").addEventListener("click", tampil);
 $("putar").addEventListener("click", putar);
 $("kembali").addEventListener("click", () => { simpanan.di--; tampil(); });
@@ -124,6 +133,21 @@ $("soal").addEventListener("submit", (e) => {
   simpanan.di++;
   simpan();
   tampil();
+});
+$("kirim").addEventListener("click", async () => {
+  $("kirim").disabled = true;
+  $("terkirim").textContent = "Mengirim...";
+  try {
+    // Google Forms answers without CORS headers, so the reply cannot be read. Only a lost connection shows up as an error.
+    await fetch(formulir.alamat, { method: "POST", mode: "no-cors", body: new URLSearchParams({ [formulir.isian]: $("hasil").textContent }), signal: AbortSignal.timeout(20000) });
+    simpanan.terkirim = true;
+    simpan();
+    terkirim();
+  } catch {
+    $("terkirim").textContent = "Gagal terkirim. Periksa internetmu, lalu tekan Kirim lagi. Kalau tetap gagal, salin baris ini dan kirim kepada orang yang mengundangmu.";
+    $("cadangan").hidden = false;
+  }
+  $("kirim").disabled = false;
 });
 $("salin").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("hasil").textContent); $("tersalin").textContent = "Tersalin."; }

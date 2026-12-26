@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Blind listening test for native speakers: a static page, and the sums afterwards.
 
-    python scripts/uji_dengar.py buat --hasil eval --keluar web/dist/dengar --kunci kunci.json
-    python scripts/uji_dengar.py hitung --kunci kunci.json hasil/*.txt
+    python scripts/uji_dengar.py buat --hasil eval --keluar web/dist/dengar --kunci kunci.json --formulir https://docs.google.com/forms/d/e/.../formResponse --isian entry.123
+    python scripts/uji_dengar.py hitung --kunci kunci.json jawaban.csv
 
 `buat` takes the held-out sentences of every voice in each system (teacher, model, baseline), gives all clips the same loudness and
-a random name, and writes the page. The key that says which clip came from which system stays with you. The page sends nothing:
-a listener copies one line of text and returns it. The line holds the scores and, if they choose to fill it in, their region.
-`hitung` prints the median and the mean with a 95% bootstrap interval over listeners.
+a random name, and writes the page. The key that says which clip came from which system stays with you. The page sends one line of text
+to a Google Form with a single text question. The line holds the scores and, if the listener chooses to fill it in, their region.
+`hitung` reads any text that holds such lines, like the form's CSV export, and prints the median and the mean with a 95% bootstrap
+interval over listeners. A line that was sent twice counts once.
 """
 import argparse
 import json
 import random
+import re
 import statistics
 from pathlib import Path
 
@@ -45,26 +47,22 @@ def buat(a):
     a.kunci.parent.mkdir(parents=True, exist_ok=True)
     a.kunci.write_text(json.dumps(kunci, ensure_ascii=False, indent=1), encoding="utf-8")
     halaman = Path(__file__).resolve().parents[1] / "web" / "dengar.html"
-    (a.keluar / "index.html").write_text(halaman.read_text(encoding="utf-8").replace("__PAKET__", json.dumps(paket, ensure_ascii=False)), encoding="utf-8")
+    (a.keluar / "index.html").write_text(halaman.read_text(encoding="utf-8").replace("__PAKET__", json.dumps(paket, ensure_ascii=False))
+                                         .replace("__FORMULIR__", json.dumps({"alamat": a.formulir, "isian": a.isian})), encoding="utf-8")
     print(f"{len(kunci)} klip, {len(paket)} kalimat, tiap pendengar menilai {len(paket)} klip. Kunci: {a.kunci}")
 
 
 def baca(teks, kunci):
-    """[(clip, score, misread)] of one listener's line."""
-    bagian = next((x for x in teks.split() if x.startswith(AWALAN + ";")), "").split(";")
-    if len(bagian) != 3:
-        raise ValueError("bukan baris hasil uji dengar")
-    keluar = []
-    for x in filter(None, bagian[2].split(",")):
-        nama, nilai = x.split(":")
-        if nama in kunci and nilai[0] in "12345":
-            keluar.append((nama, int(nilai[0]), nilai.endswith("x")))
-    return keluar
+    """[(clip, score, misread)] of every listener whose line is in the text."""
+    orang = {}
+    for nilai in re.findall(rf"{AWALAN};[^;\s]*;([0-9a-f:x,]+)", teks):
+        orang[nilai] = [(k, int(n), bool(x)) for k, n, x in re.findall(r"([0-9a-f]{8}):([1-5])(x?)", nilai) if k in kunci]
+    return [o for o in orang.values() if o]
 
 
 def hitung(a):
     kunci = json.loads(a.kunci.read_text(encoding="utf-8"))
-    orang = [baca(Path(x).read_text(encoding="utf-8"), kunci) for x in a.berkas]
+    orang = baca("\n".join(Path(x).read_text(encoding="utf-8") for x in a.berkas), kunci)
     acak = random.Random(1)
     print(f"{len(orang)} pendengar\n\n| sistem | suara | nilai | median | rata-rata (95%) | dilaporkan salah baca |\n|---|---|---|---|---|---|")
     for sistem in dict.fromkeys(k["sistem"] for k in kunci.values()):
@@ -87,6 +85,8 @@ def main():
     b.add_argument("--hasil", type=Path, required=True)
     b.add_argument("--keluar", type=Path, required=True)
     b.add_argument("--kunci", type=Path, required=True)
+    b.add_argument("--formulir", required=True, help="address that receives the answers, ending in /formResponse")
+    b.add_argument("--isian", required=True, help="name of the form's text question, such as entry.123")
     b.add_argument("--kalimat", type=int, default=2, help="clips per listener, for each voice and system")
     b.add_argument("--benih", type=int, default=20261225)
     h = s.add_parser("hitung")
