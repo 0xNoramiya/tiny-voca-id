@@ -1,8 +1,7 @@
-"""Our tokens must be the ones the model was trained on. Needs the pinned engine for the comparison:
-MESIN_DIR=/path/to/tiny-voca-it python -m pytest tests/test_tokenisasi.py"""
+"""Our tokens must be the ones the model was trained on. The comparison needs the training code in state/mesin:
+git clone https://github.com/carbogninalberto/tiny-voca-it state/mesin && git -C state/mesin checkout 3af29ad"""
 import importlib.util
 import json
-import os
 import sys
 import types
 from pathlib import Path
@@ -10,7 +9,7 @@ from pathlib import Path
 import pytest
 
 AKAR = Path(__file__).resolve().parents[1]
-MESIN = Path(os.environ.get("MESIN_DIR", "/opt/tiny-voca")) / "src" / "tiny_voca"
+MESIN = AKAR / "state" / "mesin" / "src" / "tiny_voca"
 sys.path.insert(0, str(AKAR / "frontend" / "python"))
 from tiny_voca_id import Frontend  # noqa: E402
 from tiny_voca_id.tokenisasi import PANJANG, kalimat, potongan, token  # noqa: E402
@@ -21,7 +20,7 @@ from tiny_voca_id.ucap import FONEM, VOKAL_FONEM  # noqa: E402
 def mesin(monkeypatch):
     """The engine's text module without its package, which would import torch."""
     if not (MESIN / "text.py").exists():
-        pytest.skip("set MESIN_DIR ke mesin yang dipasang")
+        pytest.skip("state/mesin belum ada")
     paket = types.ModuleType("tiny_voca")
     paket.__path__ = [str(MESIN)]
     for nama in [n for n in sys.modules if n.split(".")[0] == "tiny_voca"]:

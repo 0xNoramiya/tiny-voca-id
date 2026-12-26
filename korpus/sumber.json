@@ -1,0 +1,15 @@
+{
+  "common_voice": {
+    "repo": "https://github.com/common-voice/common-voice",
+    "commit": "fd631f449fd48e6aa502b9068154c8c27d74fc4c",
+    "berkas": "server/data/id/sentence-collector.txt",
+    "sha256": "3f00422ef72b7e5cd32ed659f41e6919de27b33690b82a6fc455e268bd91b491"
+  },
+  "tatoeba": {
+    "url": "https://downloads.tatoeba.org/exports/per_language/ind/ind_sentences_detailed.tsv.bz2",
+    "berkas": "ind_sentences_detailed.tsv.bz2",
+    "diterbitkan": "2026-12-19",
+    "sha256": "9558aa6c734e24a2d8d047d8c3ea5286fb619c96fa139047e369ad03a2f5fbbc",
+    "catatan": "Tatoeba replaces this file every week, so a later download has another checksum. korpus/korpus.jsonl holds every sentence we used."
+  }
+}

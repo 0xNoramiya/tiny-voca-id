@@ -3,7 +3,7 @@
 
     python scripts/susun_korpus.py --unduhan FOLDER [--jumlah 10000]
 
-FOLDER holds the two downloads named in config/pin.json (their checksums are verified). Writes korpus/korpus.jsonl,
+FOLDER holds the two downloads named in korpus/sumber.json (their checksums are verified). Writes korpus/korpus.jsonl,
 korpus/laporan.json and korpus/dibuang.tsv (every sentence left out, with the reason). Same input, same output.
 
 Which sentences are taken: all of ours, then public ones with a rare sound, then long ones, then the rest, with a ceiling on
@@ -50,12 +50,12 @@ def rapikan(teks):
 def periksa_sha(path, sha):
     isi = path.read_bytes()
     if hashlib.sha256(isi).hexdigest() != sha:
-        raise SystemExit(f"{path}: checksum berbeda dari config/pin.json")
+        raise SystemExit(f"{path}: checksum berbeda dari korpus/sumber.json")
     return isi
 
 
 def baca_sumber(unduhan):
-    pin = json.loads((AKAR / "config/pin.json").read_text())
+    pin = json.loads((KORPUS / "sumber.json").read_text())
     cv, tt = pin["common_voice"], pin["tatoeba"]
     tatoeba = collections.OrderedDict()
     for baris in bz2.decompress(periksa_sha(unduhan / tt["berkas"], tt["sha256"])).decode().splitlines():
@@ -144,6 +144,11 @@ def alasan_buang(baris, f, saring):
     return None
 
 
+def golongan(baris):
+    """The ceiling a short sentence falls under, or 0."""
+    return next((n for n, _ in PENDEK_MAKS if baris["words"] <= n), 0)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--unduhan", type=Path, required=True)
@@ -174,7 +179,6 @@ def main():
     publik = [b for s in ("common-voice", "common-voice+tatoeba", "tatoeba") for b in terima[s]]
     acak.shuffle(publik)
     publik.sort(key=lambda b: (not LANGKA & b["_fonem"].keys(), b["words"] < 11))       # stable: the shuffle decides the rest
-    golongan = lambda b: next((n for n, _ in PENDEK_MAKS if b["words"] <= n), 0)
     jatah = {n: round(bagian * a.jumlah) for n, bagian in PENDEK_MAKS}
     isi, nama = collections.Counter(map(golongan, pilih)), collections.Counter()
     for baris in publik:
