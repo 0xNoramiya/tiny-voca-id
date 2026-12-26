@@ -8,5 +8,6 @@ self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.includes("/dengar/")) return;
-  e.respondWith(caches.open(VERSI).then((c) => c.match(e.request, { ignoreSearch: true })).then((ada) => ada || fetch(e.request)));
+  // ignoreVary: with "Vary: Origin" from the host, Chromium would not find the scripts and the font
+  e.respondWith(caches.open(VERSI).then((c) => c.match(e.request, { ignoreSearch: true, ignoreVary: true })).then((ada) => ada || fetch(e.request)));
 });
