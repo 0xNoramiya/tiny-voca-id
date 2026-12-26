@@ -79,7 +79,7 @@ The recipe's Dockerfiles pin only the main packages. `runpod/env/*.lock` pins ev
 
 Count hours after trimming. Silence at both ends was 4.6% of our audio, and the alignment stage only shows the trimmed total at its very end.
 
-## Measured on 2026-12-24
+## Measured in the test run, 2026-12-24
 
 One RTX PRO 4500 (32 GB) at $0.72 per hour in EU-RO-1, 50 sentences read by two voices, 600 training steps.
 
@@ -98,24 +98,38 @@ One RTX PRO 4500 (32 GB) at $0.72 per hour in EU-RO-1, 50 sentences read by two 
 | Two runners on one project | The second is refused, also on the network volume |
 | Small files on the volume | 166 written and 272 read per second. On the Pod disk: 777 and 27,296 |
 
-Not measured: alignment speed on thousands of clips, the local copy for the vocoder on a real Pod, other GPU types.
+In the full run, alignment and features took 100 minutes for 20,000 clips, and copying 7.7 GB of features to the Pod disk for the vocoder took 20 seconds. Not measured: other GPU types.
 
 RAM and CPUs differ between Pods of the same GPU type: we saw 30 GB with 8 CPUs, and 62 GB with 32. A stopped Pod can lose its GPU to someone else and then cannot start again, so everything needed to continue is on the volume, never on the Pod.
 
-## What a full run should cost
+## What the full run cost
 
-10,000 sentences, two voices, 104,000 training steps, and the separate vocoder with 120,000 steps, at $0.72 per hour.
+`config/utama.json` on one RTX PRO 4500 at $0.72 per hour, 24 to 26 December 2026: four voices, 5,200 to 5,320 clips per voice, 104,000 voice steps and a separate vocoder with 120,000 steps.
 
-| Stage | GPU hours | Based on |
-|---|---|---|
-| Voice candidates and quality gate | 1 | Estimate |
-| Teacher audio, about 23 hours of sound | 13.2 | Measured speed, length estimated from words |
-| Whisper check | 0.7 | Measured speed |
-| Alignment and features | 2 | Estimate |
-| Voice training | 8.7 | Measured speed |
-| Vocoder | 6.4 | Measured speed |
-| Overfit test, evaluation, hard set | 1.5 | Estimate |
-| Setup, retries, waiting | 3 | Estimate |
-| **Total** | **about 36.5** | **about $26** |
+| Stage | Hours |
+|---|---|
+| Voice candidates and quality gate | 0.2 |
+| Teacher audio: 21,100 clips, 19.9 hours of sound, 10 teacher steps | 9.7 |
+| Whisper check | 0.8 |
+| Data set and vowel check | 0.5 |
+| Alignment and features, run twice | 2.9 |
+| Overfit test | 0.1 |
+| Voice training | 8.6 |
+| Vocoder | 7.3 |
+| Evaluation, hard set, export | 1.3 |
+| Setup, waiting, copying the results | 1.1 |
+| **Total** | **32.5, or $23.43** |
 
-The volume adds about $9 per month.
+Storage and two short test Pods before it added $0.71. A run without our mistakes would save about 2 hours: we aligned twice because the first audio fell short of 17 hours, and the quality scores first ran with far too many threads.
+
+Keep the volume until you are happy with the model, then delete it. It costs about $9 per month.
+
+## Ringkasan dalam bahasa Indonesia
+
+1. Isi saldo RunPod sekitar $30, lalu pasang `RUNPOD_API_KEY` di lingkunganmu. Jangan pernah menaruhnya di berkas proyek.
+2. `runpod/up --hours 36` menampilkan harga, bertanya dulu, lalu membuat penyimpanan dan Pod.
+3. Coba dulu dengan `runpod/run config/uji.json all`, sekitar satu jam. Kalau lancar, jalankan `runpod/run config/utama.json all --matikan`.
+4. `runpod/status` menunjukkan tahap yang selesai dan semua yang masih menagih. Kalau terputus, jalankan perintah yang sama lagi. Tahap yang sudah selesai dilewati.
+5. `runpod/down` menyalin hasil ke `state/hasil` dan menghapus Pod. Penyimpanan tetap menagih sampai kamu menjalankan `runpod/down --hapus-volume`.
+
+Sebelum pelatihan panjang, dengarkan dulu contoh dari tahap `gate`. Suara guru yang buruk tidak bisa diperbaiki dengan pelatihan lebih lama.
