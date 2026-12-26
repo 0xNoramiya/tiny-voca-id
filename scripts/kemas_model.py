@@ -49,7 +49,7 @@ def main():
     (a.keluar / "SHA256SUMS").write_text("".join(f"{s}  {n}\n" for n, s in sidik.items()), encoding="utf-8")
     for nama in sidik:
         print(f"{(a.keluar / nama).stat().st_size / 1e6:8.1f} MB  {nama}")
-    print("SIDIK = " + json.dumps({n: sidik[n] for n in ("model.onnx", "model.json")}))
+    print("SIDIK = " + json.dumps({n: sidik[n] for n in ("model-fp16.onnx", "model.json", "bawaan/model-fp16.onnx", "bawaan/model.json")}))
 
 
 if __name__ == "__main__":

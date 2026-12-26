@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the browser demo into web/dist: plain files for any static host.
 
-    python scripts/bangun_web.py --model folder        (folder with model.onnx or model-int8.onnx, and model.json)
+    python scripts/bangun_web.py --model folder        (folder with model-fp16.onnx or model.onnx, and model.json)
     python -m http.server -d web/dist
 
 The page loads nothing from other sites. The ONNX runtime and the typeface come from npm at the versions below, checked by
@@ -60,7 +60,7 @@ def main():
         with tarfile.open(fileobj=io.BytesIO(ambil(nama, sidik))) as t:
             for asal, tujuan in berkas.items():
                 (DIST / tujuan).write_bytes(t.extractfile(f"package/{asal}").read())
-    model = next(a.model / n for n in ("model.onnx", "model-int8.onnx") if (a.model / n).exists())
+    model = next(a.model / n for n in ("model-fp16.onnx", "model.onnx") if (a.model / n).exists())
     shutil.copyfile(model, DIST / "model.onnx")
     besar = sum((DIST / n).stat().st_size for n in ("model.onnx", "ort/ort-wasm-simd-threaded.wasm"))
     info = json.loads((a.model / "model.json").read_text(encoding="utf-8"))

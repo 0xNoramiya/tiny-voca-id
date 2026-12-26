@@ -13,21 +13,27 @@ from pathlib import Path
 
 from .tokenisasi import kalimat, token
 
+# The official ONNX Runtime reports usage to Microsoft unless this is set before it is imported. ORT_DISABLE_TELEMETRY=0 keeps the reports.
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
+
 SUARA = {"perempuan": "PR1", "laki-laki": "LK1", "anak perempuan": "AP1", "anak laki-laki": "AL1"}
 JEDA = 0.2           # seconds between two sentences
-ASAL = None          # address of the released files, with a fixed revision
-SIDIK = {}           # file name: sha256
+ASAL = "https://huggingface.co/kudaliar/tiny-voca-id/resolve/0b1b4d34ebbaaa913c57a2aeb1bc006a2f69afbe/"
+SIDIK = {"model-fp16.onnx": "14bb6be433017345a961b0749f58c337767c833a96f328326aa7378bb58cc7f8",
+         "model.json": "dba087c59af54a86bf5aed0a93ed611e0570743c9db604cb44b3ee7de9437b11",
+         "bawaan/model-fp16.onnx": "4613d63a4490e6319c980208db4af69639eb49dffe829f01472978c99dee2e31",
+         "bawaan/model.json": "deb1debd62604d948a9a31b3a51b8da79acbde40e070b7c69fc89ab22fb1e5f7"}
 
 
-def unduh():
+def unduh(ringan=False):
     """The folder with the released model. Downloads what is missing and checks every file before it is used."""
     if ASAL is None:
         raise FileNotFoundError("model belum dirilis. Beri folder model hasil latihan sendiri: Suara('folder-model')")
     folder = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tiny-voca-id" / hashlib.sha256(json.dumps(SIDIK).encode()).hexdigest()[:12]
-    folder.mkdir(parents=True, exist_ok=True)
     for nama, sidik in SIDIK.items():
-        if (folder / nama).exists():
+        if nama.startswith("bawaan/") != ringan or (folder / nama).exists():
             continue
+        (folder / nama).parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(ASAL + nama, timeout=60) as jawaban:
             isi = jawaban.read()
         if hashlib.sha256(isi).hexdigest() != sidik:
@@ -35,20 +41,20 @@ def unduh():
         sementara = folder / f"{nama}.{os.getpid()}"
         sementara.write_bytes(isi)
         sementara.replace(folder / nama)
-    return folder
+    return folder / "bawaan" if ringan else folder
 
 
 class Suara:
-    """All voices are invented. None of them copies a real person."""
+    """All voices are invented. None of them copies a real person. `ringan` picks the smaller and faster model."""
 
-    def __init__(self, folder=None, utas=None):
+    def __init__(self, folder=None, utas=None, ringan=False):
         import onnxruntime as ort
         from . import Frontend
-        folder = Path(folder) if folder else unduh()
+        folder = Path(folder) if folder else unduh(ringan)
         self.info = json.loads((folder / "model.json").read_text(encoding="utf-8"))
         pilihan = ort.SessionOptions()
         pilihan.intra_op_num_threads = utas or 0
-        berkas = next((folder / n for n in ("model.onnx", "model-int8.onnx") if (folder / n).exists()), None)
+        berkas = next((folder / n for n in ("model.onnx", "model-fp16.onnx", "model-int8.onnx") if (folder / n).exists()), None)
         if berkas is None:
             raise FileNotFoundError(f"tidak ada model.onnx di {folder}")
         self.sesi = ort.InferenceSession(str(berkas), pilihan, providers=["CPUExecutionProvider"])
